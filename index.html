@@ -72,21 +72,30 @@ function box(){const W=c.clientWidth,H=c.clientHeight,vw=v.videoWidth||W,vh=v.vi
 /* ===== Nhận diện ===== */
 const sm=document.createElement('canvas');sm.width=480;sm.height=480;const sx=sm.getContext('2d',{willReadFrequently:true});
 function sample(){const k=480/Math.max(v.videoWidth,v.videoHeight),w=Math.round(v.videoWidth*k),h=Math.round(v.videoHeight*k);
- sx.drawImage(v,0,0,w,h);const img=sx.getImageData(0,0,w,h).data,P=homog(U,K),out=[];
- for(let q=0;q<64;q++){const cell=[];
-  /* lấy 100 điểm ở phần chân quân (giữa và hơi thấp trong ô) */
-  for(let j=0;j<10;j++)for(let i=0;i<10;i++){const[a,b]=P((q%8+.22+.062*i)/8,((q>>3)+.35+.058*j)/8);
-   const o=(Math.min(h-1,Math.max(0,b*h|0))*w+Math.min(w-1,Math.max(0,a*w|0)))*4;cell.push(img[o],img[o+1],img[o+2])}
-  out.push(cell)}
- return out;}
-/* tỉ lệ điểm đổi màu trong mỗi ô, đã bù thay đổi ánh sáng chung */
-function diff(A,B){const med=[0,1,2].map(ch=>{const d=A.map((s,i)=>s[150+ch]-B[i][150+ch]).sort((a,b)=>a-b);return d[32]});
- return A.map((s,q)=>{let n=0;for(let i=0;i<300;i+=3)if(Math.hypot(s[i]-B[q][i]-med[0],s[i+1]-B[q][i+1]-med[1],s[i+2]-B[q][i+2]-med[2])>38)n++;return n/100})}
+ sx.drawImage(v,0,0,w,h);return{img:sx.getImageData(0,0,w,h).data,w,h};}
+/* 100 điểm ở phần chân quân của mỗi ô */
+function points(w,h){const P=homog(U,K);return[...Array(64)].map((_,q)=>{const c=[];
+ for(let j=0;j<10;j++)for(let i=0;i<10;i++){const[a,b]=P((q%8+.22+.062*i)/8,((q>>3)+.35+.058*j)/8);c.push([a*w|0,b*h|0])}return c})}
+/* A = khung mới, B = ảnh nền. Trả về tỉ lệ điểm đổi của từng ô, đã bù rung máy và ánh sáng */
+function diff(A,B){const{w,h}=A,pts=points(w,h),off=(x,y)=>(Math.min(h-1,Math.max(0,y))*w+Math.min(w-1,Math.max(0,x)))*4;
+ let dx=0,dy=0,low=1e18;
+ for(let v_=-8;v_<=8;v_++)for(let u=-8;u<=8;u++){let e=0;
+  for(const c of pts)for(let i=0;i<100;i+=3){const[px,py]=c[i],o=off(px+u,py+v_),r=off(px,py);
+   for(let n=0;n<3;n++)e+=Math.min(60,Math.abs(A.img[o+n]-B.img[r+n]))}
+  if(e<low){low=e;dx=u;dy=v_}}
+ const med=[0,1,2].map(n=>{const d=pts.map(c=>{const[px,py]=c[50];return A.img[off(px+dx,py+dy)+n]-B.img[off(px,py)+n]}).sort((a,b)=>a-b);return d[32]});
+ return pts.map(c=>{let count=0;for(const[px,py]of c){const o=off(px+dx,py+dy);let min=1e9;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const r=off(px+i,py+j);
+   min=Math.min(min,Math.hypot(A.img[o]-B.img[r]-med[0],A.img[o+1]-B.img[r+1]-med[1],A.img[o+2]-B.img[r+2]-med[2]))}
+  if(min>38)count++}return count/100})}
 function scan(){if(calib||v.readyState<2)return;const now=sample(),moving=!prev||Math.max(...diff(now,prev))>.1;prev=now;
- still=moving?0:still+1;if(moving){cand='';hits=0}
+ still=moving?0:still+1;if(moving){cand='';hits=0;if(ref)say('Đang thấy chuyển động…')}
  if(still<6)return;
  if(!ref){ref=now;if(!hint)think();return}
- const d=diff(now,ref),n=d.filter(a=>a>.16).length;if(n<2||n>8)return;
+ const d=diff(now,ref),seen=d.map((a,i)=>a>.16?name(view(i)):'').filter(Boolean),n=seen.length;
+ if(n>8)return say(`Lệch ${n} ô: máy hoặc bàn bị xê dịch. Bấm Chỉnh góc rồi Xong 4 góc`);
+ say((S.w===me?(hint?`Mày đi: ${name(hint.f)} → ${name(hint.t)}. `:''):'Chờ đối thủ. ')+'Ô thấy đổi: '+(seen.join(' ')||'chưa có'));
+ if(n<2)return;
  /* trừ phần do quân ở ô gần camera hơn che lên */
  const s=q=>{const i=view(q);return d[i]-(i<56?.5*d[i+8]:0)};
  let best=null,top=0;
