@@ -1,1061 +1,120 @@
 <!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>ChessVision AR</title>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cờ vua camera</title>
 <style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    width: 100%;
-    height: 100%;
-    height: 100dvh;
-    background: #000;
-    overflow: hidden;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    color: #fff;
-  }
-
-  .stage {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    touch-action: none;
-  }
-
-  #cameraVideo {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: none;
-  }
-
-  #arCanvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    touch-action: none;
-  }
-
-  /* Minimal floating controls (top-right only) */
-  .controls {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    z-index: 20;
-  }
-
-  .ctrl-btn {
-    appearance: none;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(0, 0, 0, 0.52);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: #fff;
-    border-radius: 999px;
-    padding: 8px 12px;
-    font-family: Inter, -apple-system, sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: all 0.15s ease;
-  }
-
-  .ctrl-btn:hover {
-    background: rgba(0, 0, 0, 0.78);
-    border-color: rgba(34, 230, 255, 0.7);
-  }
-
-  .ctrl-btn.active {
-    background: rgba(0, 230, 255, 0.2);
-    border-color: #22e6ff;
-    color: #b8f9ff;
-  }
-
-  .ctrl-btn.green {
-    border-color: rgba(0, 255, 85, 0.55);
-    color: #86ffac;
-  }
-
-  /* Tiny status dot (top-left) */
-  .status-badge {
-    position: absolute;
-    top: 16px;
-    left: 14px;
-    z-index: 20;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-family: Inter, -apple-system, sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.88);
-    background: rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    padding: 6px 11px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    pointer-events: none;
-  }
-
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #22e6ff;
-    box-shadow: 0 0 8px #22e6ff;
-    animation: blink 1.3s ease-in-out infinite;
-  }
-
-  .dot.green {
-    background: #00ff55;
-    box-shadow: 0 0 8px #00ff55;
-  }
-
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.35; }
-  }
-
-  /* Exact terminal log overlay at bottom (like reference video) */
-  .terminal-wrap {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 28px 14px 14px;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.52) 60%, transparent 100%);
-    pointer-events: none;
-    z-index: 15;
-  }
-
-  .terminal-log {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-size: 11.5px;
-    line-height: 1.35;
-    color: rgba(255, 255, 255, 0.92);
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
-    max-width: 560px;
-  }
-
-  .log-line.accent {
-    color: #5eff96;
-  }
-
-  .log-line.dim {
-    color: rgba(255, 255, 255, 0.65);
-  }
-
-  /* Floating toast */
-  .toast {
-    position: fixed;
-    top: 58px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(0, 0, 0, 0.85);
-    border: 1px solid rgba(34, 230, 255, 0.55);
-    color: #fff;
-    padding: 7px 14px;
-    border-radius: 999px;
-    font-family: Inter, -apple-system, sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
-    z-index: 50;
-    max-width: 90vw;
-    text-align: center;
-  }
-
-  .toast.show {
-    opacity: 1;
-  }
-
-  @media (max-width: 600px) {
-    .terminal-log { font-size: 10.5px; }
-    .ctrl-btn { padding: 7px 10px; font-size: 11px; }
-  }
-</style>
-</head>
-<body>
-<div class="stage" id="stage">
-  <video id="cameraVideo" autoplay playsinline muted></video>
-  <canvas id="arCanvas"></canvas>
-
-  <div class="status-badge">
-    <span class="dot" id="statusDot"></span>
-    <span id="statusText">waiting for game</span>
-  </div>
-
-  <div class="controls">
-    <button id="btnDemo" class="ctrl-btn green" type="button">▶ Demo</button>
-    <button id="btnSide" class="ctrl-btn" type="button">♟ Đen</button>
-    <button id="btnCalib" class="ctrl-btn" type="button">📐 Góc</button>
-    <button id="btnCam" class="ctrl-btn" type="button">📷 Cam</button>
-    <button id="btnReset" class="ctrl-btn" type="button">↺</button>
-  </div>
-
-  <div class="terminal-wrap">
-    <div class="terminal-log" id="terminalLog"></div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#2a0610;color:#f3ecc4;font:15px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+#wrap{flex:1;min-height:0;position:relative}
+video,canvas{position:absolute;inset:0;width:100%;height:100%}
+video{object-fit:contain}canvas{touch-action:none}
+#msg{padding:10px;font-weight:700;text-align:center}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px calc(8px + env(safe-area-inset-bottom))}
+button{flex:1;padding:12px 6px;border:0;border-radius:8px;background:#f3ecc4;color:#2a0610;font-weight:700}
+</style></head><body>
+<div id="msg">Bấm “Mở camera”</div>
+<div id="wrap"><video id="v" playsinline muted></video><canvas id="c"></canvas></div>
+<nav><button id="cam">Mở camera</button><button id="cal">Xong 4 góc</button><button id="undo">Hoàn tác</button><button id="side">Tao cầm: Đen</button><button id="new">Ván mới</button></nav>
 <script>
-(() => {
-  // ===== Minimal Toast & Terminal Log =====
-  let toastTimer = null;
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
-  }
-
-  const logLines = [];
-  function timeStamp() {
-    const d = new Date();
-    const p = n => String(n).padStart(2, '0');
-    return `[${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}]`;
-  }
-
-  function addLog(text, type = '') {
-    logLines.push({ t: timeStamp(), text, type });
-    if (logLines.length > 5) logLines.shift();
-    const el = document.getElementById('terminalLog');
-    el.innerHTML = logLines
-      .map(l => `<div class="log-line ${l.type}">${l.t} ${l.text}</div>`)
-      .join('');
-  }
-
-  function setStatus(text, isGreen = false) {
-    document.getElementById('statusText').textContent = text;
-    document.getElementById('statusDot').className = isGreen ? 'dot green' : 'dot';
-  }
-
-  // ===== Chess Engine (Full Legal Rules + Minimax AI) =====
-  const FILES = ['a','b','c','d','e','f','g','h'];
-  const GLYPH = {
-    wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙',
-    bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟'
-  };
-  const NAME = { K:'KING', Q:'QUEEN', R:'ROOK', B:'BISHOP', N:'KNIGHT', P:'PAWN' };
-  const VAL = { P:100, N:320, B:330, R:500, Q:900, K:20000 };
-  const PST = {
-    P: [[0,0,0,0,0,0,0,0],[50,50,50,50,50,50,50,50],[10,10,20,30,30,20,10,10],[5,5,10,27,27,10,5,5],[0,0,0,24,24,0,0,0],[5,-5,-10,0,0,-10,-5,5],[5,10,10,-20,-20,10,10,5],[0,0,0,0,0,0,0,0]],
-    N: [[-50,-40,-30,-30,-30,-30,-40,-50],[-40,-20,0,0,0,0,-20,-40],[-30,0,10,15,15,10,0,-30],[-30,5,15,20,20,15,5,-30],[-30,0,15,20,20,15,0,-30],[-30,5,10,15,15,10,5,-30],[-40,-20,0,5,5,0,-20,-40],[-50,-40,-30,-30,-30,-30,-40,-50]],
-    B: [[-20,-10,-10,-10,-10,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,10,10,5,0,-10],[-10,5,5,10,10,5,5,-10],[-10,0,10,10,10,10,0,-10],[-10,10,10,10,10,10,10,-10],[-10,5,0,0,0,0,5,-10],[-20,-10,-10,-10,-10,-10,-10,-20]],
-    R: [[0,0,0,0,0,0,0,0],[5,10,10,10,10,10,10,5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[0,0,0,5,5,0,0,0]],
-    Q: [[-20,-10,-10,-5,-5,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,5,5,5,0,-10],[-5,0,5,5,5,5,0,-5],[0,0,5,5,5,5,0,-5],[-10,5,5,5,5,5,0,-10],[-10,0,5,0,0,0,0,-10],[-20,-10,-10,-5,-5,-10,-10,-20]],
-    K: [[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-20,-30,-30,-40,-40,-30,-30,-20],[-10,-20,-20,-20,-20,-20,-20,-10],[20,20,0,0,0,0,20,20],[20,30,10,0,0,10,30,20]]
-  };
-
-  const sq = (r, c) => FILES[c] + (8 - r);
-  const inB = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
-
-  function initBoard() {
-    return [
-      ['bR','bN','bB','bQ','bK','bB','bN','bR'],
-      ['bP','bP','bP','bP','bP','bP','bP','bP'],
-      [null,null,null,null,null,null,null,null],
-      [null,null,null,null,null,null,null,null],
-      [null,null,null,null,null,null,null,null],
-      [null,null,null,null,null,null,null,null],
-      ['wP','wP','wP','wP','wP','wP','wP','wP'],
-      ['wR','wN','wB','wQ','wK','wB','wN','wR']
-    ];
-  }
-
-  function cloneState(s) {
-    return {
-      board: s.board.map(r => r.slice()),
-      turn: s.turn,
-      castling: { ...s.castling },
-      ep: s.ep ? { ...s.ep } : null
-    };
-  }
-
-  function findKing(board, color) {
-    const t = color + 'K';
-    for (let r = 0; r < 8; r++)
-      for (let c = 0; c < 8; c++)
-        if (board[r][c] === t) return { r, c };
-    return null;
-  }
-
-  function isAttacked(board, tr, tc, by) {
-    const pd = by === 'w' ? 1 : -1;
-    for (const dc of [-1, 1]) {
-      const pr = tr + pd, pc = tc + dc;
-      if (inB(pr, pc) && board[pr][pc] === by + 'P') return true;
-    }
-    for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
-      const nr = tr + dr, nc = tc + dc;
-      if (inB(nr, nc) && board[nr][nc] === by + 'N') return true;
-    }
-    for (let dr = -1; dr <= 1; dr++)
-      for (let dc = -1; dc <= 1; dc++)
-        if ((dr || dc) && inB(tr + dr, tc + dc) && board[tr + dr][tc + dc] === by + 'K') return true;
-    for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
-      let nr = tr + dr, nc = tc + dc;
-      while (inB(nr, nc)) {
-        const p = board[nr][nc];
-        if (p) { if (p[0] === by && (p[1] === 'R' || p[1] === 'Q')) return true; break; }
-        nr += dr; nc += dc;
-      }
-    }
-    for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
-      let nr = tr + dr, nc = tc + dc;
-      while (inB(nr, nc)) {
-        const p = board[nr][nc];
-        if (p) { if (p[0] === by && (p[1] === 'B' || p[1] === 'Q')) return true; break; }
-        nr += dr; nc += dc;
-      }
-    }
-    return false;
-  }
-
-  function inCheck(board, color) {
-    const k = findKing(board, color);
-    return k ? isAttacked(board, k.r, k.c, color === 'w' ? 'b' : 'w') : false;
-  }
-
-  function pseudoMoves(state, color) {
-    const b = state.board, moves = [], opp = color === 'w' ? 'b' : 'w';
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const p = b[r][c];
-        if (!p || p[0] !== color) continue;
-        const t = p[1];
-        if (t === 'P') {
-          const dir = color === 'w' ? -1 : 1, sr = color === 'w' ? 6 : 1, pr = color === 'w' ? 0 : 7;
-          const nr = r + dir;
-          if (inB(nr, c) && !b[nr][c]) {
-            moves.push({ fr:r, fc:c, tr:nr, tc:c, piece:p, promo: nr === pr ? 'Q' : null });
-            if (r === sr && !b[r + dir * 2][c]) moves.push({ fr:r, fc:c, tr:r + dir * 2, tc:c, piece:p, doublePush:true });
-          }
-          for (const dc of [-1, 1]) {
-            const nc = c + dc;
-            if (!inB(nr, nc)) continue;
-            if (b[nr][nc] && b[nr][nc][0] === opp) moves.push({ fr:r, fc:c, tr:nr, tc:nc, piece:p, captured:b[nr][nc], promo: nr === pr ? 'Q' : null });
-            else if (state.ep && state.ep.r === nr && state.ep.c === nc) moves.push({ fr:r, fc:c, tr:nr, tc:nc, piece:p, captured:opp+'P', enPassant:true });
-          }
-        } else if (t === 'N') {
-          for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
-            const nr = r + dr, nc = c + dc;
-            if (inB(nr, nc) && (!b[nr][nc] || b[nr][nc][0] === opp)) moves.push({ fr:r, fc:c, tr:nr, tc:nc, piece:p, captured:b[nr][nc]||null });
-          }
-        } else if (t === 'B' || t === 'R' || t === 'Q') {
-          const dirs = [];
-          if (t !== 'R') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
-          if (t !== 'B') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
-          for (const [dr, dc] of dirs) {
-            let nr = r + dr, nc = c + dc;
-            while (inB(nr, nc)) {
-              if (!b[nr][nc]) moves.push({ fr:r, fc:c, tr:nr, tc:nc, piece:p });
-              else { if (b[nr][nc][0] === opp) moves.push({ fr:r, fc:c, tr:nr, tc:nc, piece:p, captured:b[nr][nc] }); break; }
-              nr += dr; nc += dc;
-            }
-          }
-        } else if (t === 'K') {
-          for (let dr = -1; dr <= 1; dr++)
-            for (let dc = -1; dc <= 1; dc++)
-              if ((dr || dc) && inB(r+dr, c+dc) && (!b[r+dr][c+dc] || b[r+dr][c+dc][0] === opp))
-                moves.push({ fr:r, fc:c, tr:r+dr, tc:c+dc, piece:p, captured:b[r+dr][c+dc]||null });
-          const h = color === 'w' ? 7 : 0;
-          if (r === h && c === 4 && !inCheck(b, color)) {
-            if (state.castling[color+'K'] && !b[h][5] && !b[h][6] && !isAttacked(b,h,5,opp) && !isAttacked(b,h,6,opp))
-              moves.push({ fr:h, fc:4, tr:h, tc:6, piece:p, castle:'K' });
-            if (state.castling[color+'Q'] && !b[h][3] && !b[h][2] && !b[h][1] && !isAttacked(b,h,3,opp) && !isAttacked(b,h,2,opp))
-              moves.push({ fr:h, fc:4, tr:h, tc:2, piece:p, castle:'Q' });
-          }
-        }
-      }
-    }
-    return moves;
-  }
-
-  function applyMove(state, m) {
-    const n = cloneState(state), b = n.board, p = b[m.fr][m.fc];
-    b[m.fr][m.fc] = null;
-    if (m.enPassant) b[m.fr][m.tc] = null;
-    b[m.tr][m.tc] = m.promo ? p[0] + m.promo : p;
-    if (m.castle === 'K') { b[m.tr][5] = b[m.tr][7]; b[m.tr][7] = null; }
-    if (m.castle === 'Q') { b[m.tr][3] = b[m.tr][0]; b[m.tr][0] = null; }
-    if (p === 'wK') { n.castling.wK = false; n.castling.wQ = false; }
-    if (p === 'bK') { n.castling.bK = false; n.castling.bQ = false; }
-    if (m.fr===7&&m.fc===0 || m.tr===7&&m.tc===0) n.castling.wQ = false;
-    if (m.fr===7&&m.fc===7 || m.tr===7&&m.tc===7) n.castling.wK = false;
-    if (m.fr===0&&m.fc===0 || m.tr===0&&m.tc===0) n.castling.bQ = false;
-    if (m.fr===0&&m.fc===7 || m.tr===0&&m.tc===7) n.castling.bK = false;
-    n.ep = m.doublePush ? { r:(m.fr+m.tr)/2, c:m.fc } : null;
-    n.turn = state.turn === 'w' ? 'b' : 'w';
-    return n;
-  }
-
-  function legalMoves(state, color = state.turn) {
-    return pseudoMoves(state, color).filter(m => !inCheck(applyMove(state, m).board, color));
-  }
-
-  function evalBoard(state) {
-    let s = 0;
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const p = state.board[r][c];
-        if (!p) continue;
-        const pr = p[0] === 'w' ? r : 7 - r;
-        const v = VAL[p[1]] + (PST[p[1]]?.[pr]?.[c] || 0);
-        s += p[0] === 'w' ? v : -v;
-      }
-    }
-    return s;
-  }
-
-  function minimax(state, depth, alpha, beta, maxing) {
-    const ms = legalMoves(state);
-    if (!ms.length) return inCheck(state.board, state.turn) ? (maxing ? -99999-depth : 99999+depth) : 0;
-    if (depth === 0) return evalBoard(state);
-    ms.sort((a,b) => (b.captured?VAL[b.captured[1]]:0) - (a.captured?VAL[a.captured[1]]:0));
-    if (maxing) {
-      let best = -Infinity;
-      for (const m of ms) {
-        const v = minimax(applyMove(state, m), depth-1, alpha, beta, false);
-        if (v > best) best = v;
-        if (v > alpha) alpha = v;
-        if (beta <= alpha) break;
-      }
-      return best;
-    } else {
-      let best = Infinity;
-      for (const m of ms) {
-        const v = minimax(applyMove(state, m), depth-1, alpha, beta, true);
-        if (v < best) best = v;
-        if (v < beta) beta = v;
-        if (beta <= alpha) break;
-      }
-      return best;
-    }
-  }
-
-  function bestMove(state, depth = 2) {
-    const ms = legalMoves(state);
-    if (!ms.length) return null;
-    const maxing = state.turn === 'w';
-    let best = ms[0], bestV = maxing ? -Infinity : Infinity;
-    for (const m of ms) {
-      const v = minimax(applyMove(state, m), depth - 1, -Infinity, Infinity, !maxing);
-      if ((maxing && v > bestV) || (!maxing && v < bestV)) { bestV = v; best = m; }
-    }
-    return best;
-  }
-
-  // ===== Perspective Homography =====
-  function computeH(src, dst) {
-    const A = [], b = [];
-    for (let i = 0; i < 4; i++) {
-      const [x, y] = src[i], [X, Y] = dst[i];
-      A.push([x,y,1,0,0,0,-x*X,-y*X]); b.push(X);
-      A.push([0,0,0,x,y,1,-x*Y,-y*Y]); b.push(Y);
-    }
-    for (let i = 0; i < 8; i++) {
-      let mr = i;
-      for (let k = i+1; k < 8; k++) if (Math.abs(A[k][i]) > Math.abs(A[mr][i])) mr = k;
-      [A[i], A[mr]] = [A[mr], A[i]]; [b[i], b[mr]] = [b[mr], b[i]];
-      const pv = A[i][i] || 1e-12;
-      for (let k = i+1; k < 8; k++) {
-        const f = A[k][i] / pv;
-        for (let j = i; j < 8; j++) A[k][j] -= f * A[i][j];
-        b[k] -= f * b[i];
-      }
-    }
-    const h = new Array(8).fill(0);
-    for (let i = 7; i >= 0; i--) {
-      let sum = b[i];
-      for (let j = i+1; j < 8; j++) sum -= A[i][j] * h[j];
-      h[i] = sum / (A[i][i] || 1e-12);
-    }
-    h.push(1);
-    return h;
-  }
-
-  function applyH(H, u, v) {
-    const d = H[6]*u + H[7]*v + H[8];
-    return { x: (H[0]*u + H[1]*v + H[2]) / d, y: (H[3]*u + H[4]*v + H[5]) / d };
-  }
-
-  // ===== State =====
-  const stage = document.getElementById('stage');
-  const video = document.getElementById('cameraVideo');
-  const canvas = document.getElementById('arCanvas');
-  const ctx = canvas.getContext('2d');
-
-  let W = 800, H_px = 600, dpr = 1;
-  let playerSide = 'b'; // Matches reference video (playing Black vs White!)
-  let state = { board: initBoard(), turn: 'w', castling: {wK:true,wQ:true,bK:true,bQ:true}, ep: null };
-  let hintMove = null;
-  let usingCam = false;
-  let camStream = null;
-  let calibMode = false;
-  let dragIdx = -1;
-  let wakeLock = null;
-  let demoTimer = null;
-
-  // Perspective corners (matching angled over-the-table POV from the video)
-  let corners = [
-    { x: 0.22, y: 0.34 },
-    { x: 0.78, y: 0.34 },
-    { x: 0.93, y: 0.80 },
-    { x: 0.07, y: 0.80 }
-  ];
-
-  // Continuous CV Scanner state
-  const sampler = document.createElement('canvas');
-  sampler.width = 160;
-  sampler.height = 160;
-  const sCtx = sampler.getContext('2d', { willReadFrequently: true });
-  let refFeats = null;
-  let prevFeats = null;
-  let lastScanTs = 0;
-  let candidate = null;
-  let stableCount = 0;
-  const CV_THRESHOLD = 30;
-  const LOCK_FRAMES = 5;
-
-  function resize() {
-    const rect = stage.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = Math.max(100, rect.width);
-    H_px = Math.max(100, rect.height);
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H_px * dpr);
-    canvas.style.width = W + 'px';
-    canvas.style.height = H_px + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  const cornerPx = () => corners.map(c => [c.x * W, c.y * H_px]);
-  const boardH = () => computeH([[0,0],[1,0],[1,1],[0,1]], cornerPx());
-  const invBoardH = () => computeH(cornerPx(), [[0,0],[1,0],[1,1],[0,1]]);
-  const b2v = (r, c) => playerSide === 'w' ? { vr: r, vc: c } : { vr: 7 - r, vc: 7 - c };
-  const v2b = (vr, vc) => playerSide === 'w' ? { r: vr, c: vc } : { r: 7 - vr, c: 7 - vc };
-
-  function sqPoly(H, r, c) {
-    const { vr, vc } = b2v(r, c);
-    return [
-      applyH(H, vc/8, vr/8),
-      applyH(H, (vc+1)/8, vr/8),
-      applyH(H, (vc+1)/8, (vr+1)/8),
-      applyH(H, vc/8, (vr+1)/8)
-    ];
-  }
-
-  function sqCenter(H, r, c) {
-    const { vr, vc } = b2v(r, c);
-    return applyH(H, (vc+0.5)/8, (vr+0.5)/8);
-  }
-
-  function drawPoly(pts, fill, stroke, lw = 1) {
-    ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-    ctx.closePath();
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-  }
-
-  // ===== Real Camera Continuous Computer Vision =====
-  function sampleCameraFeatures(H) {
-    if (!usingCam || !video.videoWidth || !video.videoHeight || video.readyState < 2) return null;
-    const vw = video.videoWidth, vh = video.videoHeight;
-    const viewR = W / (H_px || 1), vidR = vw / vh;
-    let sx = 0, sy = 0, sw = vw, sh = vh;
-    if (vidR > viewR) { sw = vh * viewR; sx = (vw - sw) / 2; }
-    else { sh = vw / viewR; sy = (vh - sh) / 2; }
-
-    sCtx.clearRect(0, 0, 160, 160);
-    try { sCtx.drawImage(video, sx, sy, sw, sh, 0, 0, 160, 160); }
-    catch (_) { return null; }
-
-    const img = sCtx.getImageData(0, 0, 160, 160).data;
-    const fx = 160 / (W || 1), fy = 160 / (H_px || 1);
-    const feats = Array.from({ length: 8 }, () => new Array(8));
-    const offs = [0.3, 0.5, 0.7];
-    let totalL = 0;
-
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const { vr, vc } = b2v(r, c);
-        let sr = 0, sg = 0, sb = 0, minL = 255, maxL = 0;
-        for (let oy = 0; oy < 3; oy++) {
-          for (let ox = 0; ox < 3; ox++) {
-            const p = applyH(H, (vc + offs[ox]) / 8, (vr + offs[oy]) / 8);
-            const ix = Math.max(0, Math.min(159, Math.round(p.x * fx)));
-            const iy = Math.max(0, Math.min(159, Math.round(p.y * fy)));
-            const i = (iy * 160 + ix) * 4;
-            const R = img[i], G = img[i+1], B = img[i+2];
-            const L = 0.299*R + 0.587*G + 0.114*B;
-            sr += R; sg += G; sb += B;
-            if (L < minL) minL = L;
-            if (L > maxL) maxL = L;
-          }
-        }
-        const mr = sr/9, mg = sg/9, mb = sb/9;
-        const luma = 0.299*mr + 0.587*mg + 0.114*mb;
-        totalL += luma;
-        feats[r][c] = { r:mr, g:mg, b:mb, luma, edge:maxL-minL };
-      }
-    }
-    const avgL = totalL / 64;
-    for (let r = 0; r < 8; r++)
-      for (let c = 0; c < 8; c++)
-        feats[r][c].nl = feats[r][c].luma - avgL;
-    return feats;
-  }
-
-  function featDist(a, b) {
-    const dnl = (a.nl - b.nl) * 1.1;
-    const dc = ((a.r-a.g)-(b.r-b.g))*0.5 + ((a.b-a.g)-(b.b-b.g))*0.5;
-    const de = (a.edge - b.edge) * 0.65;
-    return Math.sqrt(dnl*dnl + dc*dc + de*de);
-  }
-
-  function commitMove(m, source = 'auto') {
-    const wasOpp = state.turn !== playerSide;
-    const pName = NAME[m.piece[1]].toLowerCase();
-    const moveStr = `${pName} ${sq(m.fr, m.fc)}->${sq(m.tr, m.tc)}`;
-    state = applyMove(state, m);
-    hintMove = null;
-    refFeats = null; // refresh baseline for next move
-
-    if (wasOpp) {
-      addLog(`opponent turn finished: ${moveStr}`);
-      addLog('query engine with board positioning', 'dim');
-      setStatus('thinking...', false);
-      setTimeout(() => {
-        const bm = bestMove(state, 2);
-        if (bm) {
-          hintMove = bm;
-          const bName = NAME[bm.piece[1]].toLowerCase();
-          addLog(`new move sent to rendering: ${bName} ${sq(bm.fr, bm.fc)}->${sq(bm.tr, bm.tc)}`, 'accent');
-          setStatus(`${bName} ${sq(bm.fr, bm.fc)} -> ${sq(bm.tr, bm.tc)}`, true);
-        } else {
-          addLog('game over', 'accent');
-          setStatus('game over', false);
-        }
-      }, 220);
-    } else {
-      addLog(`player move confirmed: ${moveStr}`, 'accent');
-      setStatus('waiting for opponent', false);
-    }
-  }
-
-  function runContinuousCV(ts, H) {
-    if (!usingCam || calibMode) return;
-    if (ts - lastScanTs < 75) return;
-    lastScanTs = ts;
-
-    const feats = sampleCameraFeatures(H);
-    if (!feats) return;
-    if (!refFeats) { refFeats = feats; prevFeats = feats; return; }
-
-    const diff = Array.from({ length: 8 }, () => new Array(8).fill(0));
-    let changed = 0, motion = 0;
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const d = featDist(feats[r][c], refFeats[r][c]);
-        diff[r][c] = d;
-        if (d >= CV_THRESHOLD) changed++;
-        if (prevFeats) motion += featDist(feats[r][c], prevFeats[r][c]);
-      }
-    }
-    prevFeats = feats;
-    if (changed >= 10 || motion / 64 > 22) {
-      stableCount = 0; candidate = null;
-      return;
-    }
-
-    // Gentle lighting adaptation on unchanged squares
-    if (motion / 64 < 5 && changed <= 1) {
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          if (diff[r][c] < CV_THRESHOLD * 0.55) {
-            const rf = refFeats[r][c], cf = feats[r][c], a = 0.04;
-            rf.r += (cf.r - rf.r)*a; rf.g += (cf.g - rf.g)*a; rf.b += (cf.b - rf.b)*a;
-            rf.nl += (cf.nl - rf.nl)*a; rf.edge += (cf.edge - rf.edge)*a;
-          }
-        }
-      }
-    }
-
-    if (changed < 2 || changed > 6) { stableCount = 0; return; }
-
-    // Match changed squares to best legal move
-    let best = null, bestScore = 0;
-    for (const m of legalMoves(state)) {
-      const df = diff[m.fr][m.fc], dt = diff[m.tr][m.tc];
-      if (df < CV_THRESHOLD * 0.85 || dt < CV_THRESHOLD * 0.85) continue;
-      let sc = df + dt;
-      if (m.castle === 'K') sc += (diff[m.tr][7] + diff[m.tr][5]) * 0.35;
-      if (m.castle === 'Q') sc += (diff[m.tr][0] + diff[m.tr][3]) * 0.35;
-      if (sc > bestScore) { bestScore = sc; best = m; }
-    }
-
-    if (best) {
-      if (candidate && candidate.fr===best.fr && candidate.fc===best.fc && candidate.tr===best.tr && candidate.tc===best.tc) {
-        stableCount++;
-      } else {
-        candidate = best; stableCount = 1;
-      }
-      if (stableCount >= LOCK_FRAMES) {
-        stableCount = 0; candidate = null;
-        commitMove(best, 'cv');
-      }
-    }
-  }
-
-  // ===== Render Loop (Exact Video Aesthetic) =====
-  function render(ts) {
-    ctx.clearRect(0, 0, W, H_px);
-    const H = boardH();
-
-    // Simulated realistic outdoor table + green/white tournament chess mat (like video!)
-    if (!usingCam) {
-      const g = ctx.createLinearGradient(0, 0, 0, H_px);
-      g.addColorStop(0, '#1f2933');
-      g.addColorStop(0.32, '#162925');
-      g.addColorStop(1, '#0b1713');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H_px);
-
-      // Mat border
-      const pad = 0.045;
-      const mat = [applyH(H,-pad,-pad), applyH(H,1+pad,-pad), applyH(H,1+pad,1+pad), applyH(H,-pad,1+pad)];
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.65)';
-      ctx.shadowBlur = 32;
-      ctx.shadowOffsetY = 16;
-      drawPoly(mat, '#eef2f3', 'rgba(0,0,0,0.35)', 1.5);
-      ctx.restore();
-
-      // Tournament green & white squares
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const isLight = (r + c) % 2 === 0;
-          drawPoly(sqPoly(H, r, c), isLight ? '#f4f6f4' : '#2d5c45', 'rgba(0,0,0,0.08)', 0.5);
-        }
-      }
-
-      // Draw chess pieces
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const p = state.board[r][c];
-          if (!p) continue;
-          const pts = sqPoly(H, r, c);
-          const sz = Math.max(16, Math.min(54, Math.hypot(pts[1].x-pts[0].x, pts[1].y-pts[0].y) * 0.8));
-          const ctr = sqCenter(H, r, c);
-          ctx.save();
-          ctx.font = `${sz}px "Segoe UI Symbol", "Apple Symbols", serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          if (p[0] === 'w') {
-            ctx.fillStyle = 'rgba(0,0,0,0.5)';
-            ctx.fillText(GLYPH[p], ctr.x, ctr.y + 2);
-            ctx.fillStyle = '#fffef5';
-            ctx.fillText(GLYPH[p], ctr.x, ctr.y);
-          } else {
-            ctx.fillStyle = 'rgba(255,255,255,0.22)';
-            ctx.fillText(GLYPH[p], ctr.x, ctr.y + 1.5);
-            ctx.fillStyle = '#14171a';
-            ctx.fillText(GLYPH[p], ctr.x, ctr.y);
-          }
-          ctx.restore();
-        }
-      }
-    }
-
-    // Subtle glowing CYAN board perimeter (signature look from video!)
-    const cPts = cornerPx();
-    ctx.save();
-    ctx.strokeStyle = calibMode ? '#fbbf24' : '#22e6ff';
-    ctx.lineWidth = calibMode ? 3 : 2.8;
-    ctx.shadowColor = calibMode ? 'rgba(251,191,36,0.8)' : 'rgba(34,230,255,0.95)';
-    ctx.shadowBlur = 14;
-    if (calibMode) ctx.setLineDash([8, 6]);
-    ctx.beginPath();
-    ctx.moveTo(cPts[0][0], cPts[0][1]);
-    for (let i = 1; i < 4; i++) ctx.lineTo(cPts[i][0], cPts[i][1]);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.restore();
-
-    // Subtle file letters along the bottom cyan edge (h g f e d c b a)
-    ctx.save();
-    ctx.font = '700 11px Inter, sans-serif';
-    ctx.fillStyle = 'rgba(184, 249, 255, 0.9)';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    for (let vc = 0; vc < 8; vc++) {
-      const fIdx = playerSide === 'w' ? vc : 7 - vc;
-      const p = applyH(H, (vc + 0.5) / 8, 1.03);
-      ctx.fillText(FILES[fIdx], p.x, p.y);
-    }
-    ctx.restore();
-
-    // NEON GREEN target squares + tiny black pill label (exact video style!)
-    if (hintMove && !calibMode) {
-      const fromPts = sqPoly(H, hintMove.fr, hintMove.fc);
-      const toPts = sqPoly(H, hintMove.tr, hintMove.tc);
-
-      ctx.save();
-      ctx.shadowColor = 'rgba(0, 255, 85, 0.85)';
-      ctx.shadowBlur = 18;
-      drawPoly(fromPts, 'rgba(0, 255, 85, 0.44)', '#00ff55', 2.5);
-      drawPoly(toPts, 'rgba(0, 255, 85, 0.54)', '#00ff55', 2.8);
-      ctx.restore();
-
-      // Tiny dark label pill right beside the target square: "PAWN e7 → e5"
-      const tc = sqCenter(H, hintMove.tr, hintMove.tc);
-      const label = `${NAME[hintMove.piece[1]]} ${sq(hintMove.fr, hintMove.fc)} → ${sq(hintMove.tr, hintMove.tc)}`;
-      ctx.save();
-      ctx.font = '700 11px ui-monospace, SFMono-Regular, monospace';
-      const tw = ctx.measureText(label).width;
-      const px = 8, bh = 22, bw = tw + px * 2;
-      let lx = tc.x + 24;
-      let ly = tc.y - 10;
-      if (lx + bw > W - 10) lx = tc.x - bw - 24;
-      if (ly < 50) ly = tc.y + 18;
-
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.86)';
-      ctx.strokeStyle = 'rgba(0, 255, 85, 0.65)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(lx, ly, bw, bh, 5);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(label, lx + px, ly + bh / 2);
-      ctx.restore();
-    }
-
-    // Draggable 4-corner calibration dots
-    if (calibMode) {
-      const lbl = playerSide === 'w' ? ['A8','H8','H1','A1'] : ['H1','A1','A8','H8'];
-      cPts.forEach(([x, y], i) => {
-        ctx.save();
-        ctx.fillStyle = '#fbbf24';
-        ctx.strokeStyle = '#000';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(x, y, 16, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#000';
-        ctx.font = '800 10px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(lbl[i], x, y);
-        ctx.restore();
-      });
-    }
-
-    runContinuousCV(ts, H);
-    requestAnimationFrame(render);
-  }
-
-  // ===== Pointer Events (Calibration Drag or Tap-to-Advance in Demo) =====
-  canvas.addEventListener('pointerdown', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left, y = e.clientY - rect.top;
-
-    if (calibMode) {
-      const pts = cornerPx();
-      for (let i = 0; i < 4; i++) {
-        if (Math.hypot(x - pts[i][0], y - pts[i][1]) < 34) {
-          dragIdx = i;
-          canvas.setPointerCapture(e.pointerId);
-          return;
-        }
-      }
-      return;
-    }
-
-    // In Demo mode: if green hint is shown, tapping anywhere confirms playing that move
-    if (!usingCam && hintMove && state.turn === playerSide) {
-      commitMove(hintMove, 'tap');
-    }
-  });
-
-  canvas.addEventListener('pointermove', (e) => {
-    if (!calibMode || dragIdx < 0) return;
-    const rect = canvas.getBoundingClientRect();
-    corners[dragIdx] = {
-      x: Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / W)),
-      y: Math.max(0.05, Math.min(0.95, (e.clientY - rect.top) / H_px))
-    };
-  });
-
-  canvas.addEventListener('pointerup', () => { dragIdx = -1; });
-  canvas.addEventListener('pointercancel', () => { dragIdx = -1; });
-
-  // ===== Controls =====
-  function resetGame() {
-    clearInterval(demoTimer);
-    demoTimer = null;
-    state = { board: initBoard(), turn: 'w', castling: {wK:true,wQ:true,bK:true,bQ:true}, ep: null };
-    hintMove = null;
-    refFeats = null;
-    logLines.length = 0;
-    addLog('waiting for game');
-    setStatus('waiting for game', false);
-    document.getElementById('btnDemo').textContent = '▶ Demo';
-
-    if (playerSide === 'w') {
-      const bm = bestMove(state, 2);
-      if (bm) {
-        hintMove = bm;
-        addLog(`new move sent to rendering: ${NAME[bm.piece[1]].toLowerCase()} ${sq(bm.fr,bm.fc)}->${sq(bm.tr,bm.tc)}`, 'accent');
-        setStatus(`${NAME[bm.piece[1]].toLowerCase()} ${sq(bm.fr,bm.fc)} -> ${sq(bm.tr,bm.tc)}`, true);
-      }
-    }
-  }
-
-  // Exact animated Demo sequence matching the user's video!
-  document.getElementById('btnDemo').addEventListener('click', () => {
-    if (demoTimer) {
-      clearInterval(demoTimer);
-      demoTimer = null;
-      document.getElementById('btnDemo').textContent = '▶ Demo';
-      return;
-    }
-    playerSide = 'b';
-    document.getElementById('btnSide').textContent = '♟ Đen';
-    resetGame();
-    document.getElementById('btnDemo').textContent = '⏹ Dừng';
-
-    // Scripted moves just like the video: 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5
-    const seq = [
-      { f: [6,4], t: [4,4] }, // opponent e2->e4
-      { f: [1,4], t: [3,4] }, // confirm e7->e5
-      { f: [7,6], t: [5,5] }, // opponent g1->f3
-      { f: [0,1], t: [2,2] }, // confirm b8->c6
-      { f: [7,5], t: [4,2] }, // opponent f1->c4
-      { f: [2,2], t: [4,3] }, // confirm c6->d4
-      { f: [5,5], t: [3,4] }  // opponent f3->e5
-    ];
-    let step = 0;
-
-    function runStep() {
-      if (step >= seq.length) {
-        clearInterval(demoTimer);
-        demoTimer = null;
-        document.getElementById('btnDemo').textContent = '▶ Demo';
-        return;
-      }
-      const s = seq[step++];
-      const lm = legalMoves(state).find(m => m.fr === s.f[0] && m.fc === s.f[1] && m.tr === s.t[0] && m.tc === s.t[1]);
-      if (lm) commitMove(lm, 'demo');
-    }
-
-    runStep();
-    demoTimer = setInterval(runStep, 1900);
-  });
-
-  document.getElementById('btnSide').addEventListener('click', () => {
-    playerSide = playerSide === 'b' ? 'w' : 'b';
-    document.getElementById('btnSide').textContent = playerSide === 'b' ? '♟ Đen' : '♙ Trắng';
-    resetGame();
-  });
-
-  document.getElementById('btnCalib').addEventListener('click', () => {
-    calibMode = !calibMode;
-    document.getElementById('btnCalib').classList.toggle('active', calibMode);
-    if (!calibMode) {
-      refFeats = null;
-      addLog('board calibrated — continuous scan active', 'accent');
-    } else {
-      showToast('Kéo 4 chấm vàng vào 4 góc bàn cờ');
-    }
-  });
-
-  document.getElementById('btnCam').addEventListener('click', async () => {
-    const btn = document.getElementById('btnCam');
-    if (usingCam) {
-      if (camStream) camStream.getTracks().forEach(t => t.stop());
-      camStream = null;
-      video.srcObject = null;
-      video.style.display = 'none';
-      usingCam = false;
-      btn.classList.remove('active');
-      btn.textContent = '📷 Cam';
-      addLog('camera stopped — demo mode');
-      return;
-    }
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showToast('Trình duyệt này chặn camera. Hãy tải file HTML và mở bằng Safari/Chrome trên điện thoại!');
-      return;
-    }
-
-    try {
-      camStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' } },
-        audio: false
-      });
-      video.srcObject = camStream;
-      await video.play();
-      video.style.display = 'block';
-      usingCam = true;
-      refFeats = null;
-      btn.classList.add('active');
-      btn.textContent = '🛑 Tắt';
-      if ('wakeLock' in navigator) {
-        try { wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
-      }
-      addLog('rear camera started — continuous CV scanning', 'accent');
-      showToast('Kéo 4 góc vàng khớp bàn cờ 1 lần rồi chơi!');
-    } catch (err) {
-      const n = err && err.name ? err.name : '';
-      showToast(n === 'NotAllowedError' || n === 'SecurityError'
-        ? 'Khung xem trước đang chặn camera. Tải file HTML mở trên điện thoại qua HTTPS nhé!'
-        : 'Không mở được camera (' + (n || 'lỗi') + ')');
-    }
-  });
-
-  document.getElementById('btnReset').addEventListener('click', resetGame);
-
-  window.addEventListener('resize', resize);
-  window.addEventListener('load', () => {
-    resize();
-    resetGame();
-    requestAnimationFrame(render);
-  });
-})();
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id),v=$('v'),c=$('c'),x=c.getContext('2d'),say=t=>$('msg').textContent=t;
+/* ===== Luật cờ: bàn 64 ô, ô 0 = a8 ===== */
+const N=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]],D=[[-1,-1],[-1,1],[1,-1],[1,1]],O=[[-1,0],[1,0],[0,-1],[0,1]];
+const at=(r,f)=>r>=0&&r<8&&f>=0&&f<8?r*8+f:-1,name=i=>'abcdefgh'[i%8]+(8-(i>>3));
+const start=()=>({b:[...'rnbqkbnrpppppppp'+'.'.repeat(32)+'PPPPPPPPRNBQKBNR'],w:true,cr:'KQkq',ep:-1});
+const mine=(p,w)=>p!=='.'&&(p===p.toUpperCase())===w;
+function attacked(b,s,w){const r=s>>3,f=s%8,is=(i,set)=>i>=0&&mine(b[i],w)&&set.includes(b[i].toLowerCase());
+ if([-1,1].some(d=>is(at(r+(w?1:-1),f+d),'p'))||N.some(([a,d])=>is(at(r+a,f+d),'n'))||[...D,...O].some(([a,d])=>is(at(r+a,f+d),'k')))return true;
+ return [[D,'bq'],[O,'rq']].some(([ds,set])=>ds.some(([a,d])=>{for(let k=1;;k++){const i=at(r+a*k,f+d*k);if(i<0)return false;if(b[i]!=='.')return is(i,set)}}));}
+function make(s,m){const b=[...s.b],p=b[m.f];b[m.f]='.';b[m.t]=m.q?(s.w?'Q':'q'):p;
+ if(m.e>=0)b[m.e]='.';if(m.rf>=0){b[m.rt]=b[m.rf];b[m.rf]='.'}
+ let cr=s.cr;for(const[i,k]of[[60,'KQ'],[4,'kq'],[63,'K'],[56,'Q'],[7,'k'],[0,'q']])if(m.f===i||m.t===i)for(const ch of k)cr=cr.replace(ch,'');
+ return{b,w:!s.w,cr,ep:p.toLowerCase()==='p'&&Math.abs(m.t-m.f)===16?(m.f+m.t)/2:-1};}
+function moves(s){const out=[],{b,w}=s;
+ const add=(f,t,o={})=>out.push({f,t,e:-1,rf:-1,cap:b[t]!=='.'?b[t]:null,...o});
+ b.forEach((p,i)=>{if(!mine(p,w))return;const r=i>>3,f=i%8,k=p.toLowerCase();
+  if(k==='p'){const d=w?-1:1,q=r+d===(w?0:7),a=at(r+d,f);
+   if(a>=0&&b[a]==='.'){add(i,a,{q});const a2=at(r+2*d,f);if(r===(w?6:1)&&b[a2]==='.')add(i,a2)}
+   for(const df of[-1,1]){const t=at(r+d,f+df);if(t<0)continue;if(mine(b[t],!w))add(i,t,{q});else if(t===s.ep)add(i,t,{e:at(r,f+df),cap:'p'})}}
+  else if(k==='n'||k==='k'){for(const[a,d]of k==='n'?N:[...D,...O]){const t=at(r+a,f+d);if(t>=0&&!mine(b[t],w))add(i,t)}}
+  else for(const[a,d]of k==='b'?D:k==='r'?O:[...D,...O])for(let n=1;;n++){const t=at(r+a*n,f+d*n);if(t<0||mine(b[t],w))break;add(i,t);if(b[t]!=='.')break}});
+ const h=w?60:4;if(b[h]===(w?'K':'k')&&!attacked(b,h,!w))for(const[ch,step,rook]of[['K',1,h+3],['Q',-1,h-4]]){
+  if(!s.cr.includes(w?ch:ch.toLowerCase())||b[rook]!==(w?'R':'r'))continue;
+  let free=true;for(let i=h+step;i!==rook;i+=step)if(b[i]!=='.')free=false;
+  if(free&&!attacked(b,h+step,!w)&&!attacked(b,h+2*step,!w))add(h,h+2*step,{rf:rook,rt:h+step});}
+ return out.filter(m=>{const n=make(s,m);return !attacked(n.b,n.b.indexOf(w?'K':'k'),!w)});}
+/* ===== AI: alpha-beta 3 nửa nước + tính tiếp các nước ăn quân ===== */
+const V={p:100,n:320,b:330,r:500,q:900,k:0};
+const score=s=>s.b.reduce((a,p,i)=>{if(p==='.')return a;const k=p.toLowerCase(),mid=7-Math.abs((i%8)-3.5)-Math.abs((i>>3)-3.5);
+ const val=V[k]+(k==='k'?-mid*8:mid*(k==='p'||k==='n'?6:2));return a+(mine(p,s.w)?val:-val)},0);
+function search(s,d,a,b){let ms=moves(s);
+ if(!ms.length)return attacked(s.b,s.b.indexOf(s.w?'K':'k'),!s.w)?-1e5-d:0;
+ if(d<=0){const e=score(s);if(e>=b||d<-3)return e;a=Math.max(a,e);ms=ms.filter(m=>m.cap)}
+ ms.sort((m,n)=>(n.cap?V[n.cap.toLowerCase()]:0)-(m.cap?V[m.cap.toLowerCase()]:0));
+ for(const m of ms){const e=-search(make(s,m),d-1,-b,-a);if(e>=b)return e;a=Math.max(a,e)}return a;}
+/* ===== Ván cờ ===== */
+let S=start(),hist=[],me=false,hint=null,ref=null,prev=null,still=0,cand='',hits=0,picked=-1,calib=true,job=0;
+function think(){hint=null;const id=++job,ms=moves(S);
+ if(!ms.length)return say('Hết ván');
+ if(S.w!==me)return say('Chờ đối thủ đi');
+ say('Đang nghĩ…');setTimeout(()=>{if(id!==job)return;let best=-1e9;
+  for(const m of ms){const e=-search(make(S,m),2,-1e9,-best);if(e>best){best=e;hint=m}}
+  say(`Mày đi: ${name(hint.f)} → ${name(hint.t)}`)},60);}
+function play(m){hist.push(S);S=make(S,m);ref=null;cand='';picked=-1;navigator.vibrate?.(80);think();}
+/* ===== Hình học: góc theo thứ tự trên-trái, trên-phải, dưới-phải, dưới-trái ===== */
+let K=[[.19,.14],[.76,.14],[.86,.8],[.09,.8]];
+function homog(src,dst){const A=[];src.forEach(([a,b],i)=>{const[X,Y]=dst[i];A.push([a,b,1,0,0,0,-a*X,-b*X,X],[0,0,0,a,b,1,-a*Y,-b*Y,Y])});
+ for(let i=0;i<8;i++){let p=i;for(let k=i+1;k<8;k++)if(Math.abs(A[k][i])>Math.abs(A[p][i]))p=k;[A[i],A[p]]=[A[p],A[i]];
+  for(let k=0;k<8;k++)if(k!==i){const f=A[k][i]/A[i][i];for(let j=i;j<9;j++)A[k][j]-=f*A[i][j]}}
+ const h=A.map((r,i)=>r[8]/r[i]);return(a,b)=>{const d=h[6]*a+h[7]*b+1;return[(h[0]*a+h[1]*b+h[2])/d,(h[3]*a+h[4]*b+h[5])/d]}}
+const U=[[0,0],[1,0],[1,1],[0,1]];
+const view=i=>me?i:63-i; /* đổi ô bàn cờ <-> ô trên màn hình */
+function box(){const W=c.clientWidth,H=c.clientHeight,vw=v.videoWidth||W,vh=v.videoHeight||H,s=Math.min(W/vw,H/vh);return{W,H,w:vw*s,h:vh*s,x:(W-vw*s)/2,y:(H-vh*s)/2}}
+/* ===== Nhận diện ===== */
+const sm=document.createElement('canvas');sm.width=480;sm.height=480;const sx=sm.getContext('2d',{willReadFrequently:true});
+function sample(){const k=480/Math.max(v.videoWidth,v.videoHeight),w=Math.round(v.videoWidth*k),h=Math.round(v.videoHeight*k);
+ sx.drawImage(v,0,0,w,h);const img=sx.getImageData(0,0,w,h).data,P=homog(U,K),out=[];
+ for(let q=0;q<64;q++){const cell=[];
+  /* lấy 100 điểm ở phần chân quân (giữa và hơi thấp trong ô) */
+  for(let j=0;j<10;j++)for(let i=0;i<10;i++){const[a,b]=P((q%8+.22+.062*i)/8,((q>>3)+.35+.058*j)/8);
+   const o=(Math.min(h-1,Math.max(0,b*h|0))*w+Math.min(w-1,Math.max(0,a*w|0)))*4;cell.push(img[o],img[o+1],img[o+2])}
+  out.push(cell)}
+ return out;}
+/* tỉ lệ điểm đổi màu trong mỗi ô, đã bù thay đổi ánh sáng chung */
+function diff(A,B){const med=[0,1,2].map(ch=>{const d=A.map((s,i)=>s[150+ch]-B[i][150+ch]).sort((a,b)=>a-b);return d[32]});
+ return A.map((s,q)=>{let n=0;for(let i=0;i<300;i+=3)if(Math.hypot(s[i]-B[q][i]-med[0],s[i+1]-B[q][i+1]-med[1],s[i+2]-B[q][i+2]-med[2])>38)n++;return n/100})}
+function scan(){if(calib||v.readyState<2)return;const now=sample(),moving=!prev||Math.max(...diff(now,prev))>.1;prev=now;
+ still=moving?0:still+1;if(moving){cand='';hits=0}
+ if(still<6)return;
+ if(!ref){ref=now;if(!hint)think();return}
+ const d=diff(now,ref),n=d.filter(a=>a>.16).length;if(n<2||n>8)return;
+ /* trừ phần do quân ở ô gần camera hơn che lên */
+ const s=q=>{const i=view(q);return d[i]-(i<56?.5*d[i+8]:0)};
+ let best=null,top=0;
+ for(const m of moves(S)){const need=[m.f,m.t,...(m.rf>=0?[m.rf,m.rt]:[]),...(m.e>=0?[m.e]:[])];
+  if(need.some(q=>d[view(q)]<.16))continue;
+  const e=s(m.f)+s(m.t)+(need.length>2?.5:0);if(e>top){top=e;best=m}}
+ if(!best)return;const key=best.f+'-'+best.t;hits=key===cand?hits+1:1;cand=key;
+ if(hits>=4)play(best);}
+/* ===== Vẽ và thao tác ===== */
+function draw(){const B=box(),r=devicePixelRatio||1;c.width=B.W*r;c.height=B.H*r;x.scale(r,r);
+ const P=homog(U,K.map(([a,b])=>[B.x+a*B.w,B.y+b*B.h]));
+ const poly=(pts,col,fill)=>{x.beginPath();pts.forEach(p=>x.lineTo(...p));x.closePath();x.lineWidth=3;x.strokeStyle=col;x.stroke();if(fill){x.fillStyle=fill;x.fill()}};
+ const sq=(q,col)=>{const i=view(q),f=i%8,r=i>>3;poly([P(f/8,r/8),P((f+1)/8,r/8),P((f+1)/8,(r+1)/8),P(f/8,(r+1)/8)],col,col+'66')};
+ poly(U.map(u=>P(...u)),'#22e6ff');
+ if(calib)U.forEach(u=>{x.beginPath();x.arc(...P(...u),14,0,7);x.fillStyle='#fbbf24';x.fill()});
+ if(hint){sq(hint.f,'#00cc55');sq(hint.t,'#00cc55')}if(picked>=0)sq(picked,'#2288ff');}
+let drag=-1;
+const pos=e=>{const R=c.getBoundingClientRect(),B=box();return[(e.clientX-R.left-B.x)/B.w,(e.clientY-R.top-B.y)/B.h]};
+c.onpointerdown=e=>{const p=pos(e);
+ if(calib){const ds=K.map(k=>Math.hypot(k[0]-p[0],k[1]-p[1])),m=Math.min(...ds);if(m<.1){drag=ds.indexOf(m);c.setPointerCapture(e.pointerId)}return}
+ const[a,b]=homog(K,U)(...p);if(a<0||a>=1||b<0||b>=1)return;const q=view((b*8|0)*8+(a*8|0));
+ const m=moves(S).find(m=>m.f===picked&&m.t===q);if(m)play(m);else picked=mine(S.b[q],S.w)?q:-1;};
+c.onpointermove=e=>{if(drag>=0)K[drag]=pos(e)};c.onpointerup=c.onpointercancel=()=>drag=-1;
+const reset=()=>{ref=prev=null;still=0;cand='';picked=-1;think()};
+$('cam').onclick=async()=>{try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920}}});await v.play();calib=true;$('cal').textContent='Xong 4 góc';say('Kéo 4 chấm vàng vào 4 góc vùng 64 ô');navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){say('Không mở được camera: '+e.name+' (cần mở qua https)')}};
+$('cal').onclick=()=>{calib=!calib;$('cal').textContent=calib?'Xong 4 góc':'Chỉnh góc';ref=prev=null;still=0;if(!calib)think();else say('Kéo 4 chấm vàng')};
+$('undo').onclick=()=>{if(hist.length){S=hist.pop();reset();say('Đã hoàn tác. Xếp quân lại như cũ')}};
+$('new').onclick=()=>{S=start();hist=[];reset()};
+$('side').onclick=()=>{me=!me;$('side').textContent='Tao cầm: '+(me?'Trắng':'Đen');reset()};
+setInterval(scan,120);(function loop(){draw();requestAnimationFrame(loop)})();
+</script></body></html>
