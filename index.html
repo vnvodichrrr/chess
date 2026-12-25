@@ -3,167 +3,30 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>ChessVision AR — Demo Gợi Ý Nước Đi Cờ Vua</title>
+<title>ChessVision AR</title>
 <style>
-  :root {
-    --bg: #070b10;
-    --panel: rgba(15, 23, 34, 0.92);
-    --panel-solid: #0f1722;
-    --border: rgba(148, 163, 184, 0.18);
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --green: #10b981;
-    --green-glow: rgba(16, 185, 129, 0.45);
-    --amber: #f59e0b;
-    --blue: #38bdf8;
-    --danger: #ef4444;
-    --radius: 14px;
-  }
-
   * {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
     -webkit-tap-highlight-color: transparent;
   }
 
   html, body {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    overflow: hidden;
-  }
-
-  .app {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
     width: 100%;
-  }
-
-  /* Header */
-  .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 10px 14px;
-    background: rgba(7, 11, 16, 0.95);
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-    z-index: 20;
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-  }
-
-  .brand-badge {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #10b981, #059669);
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
-    font-size: 18px;
-  }
-
-  .brand-title {
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-  }
-
-  .brand-sub {
-    font-size: 11px;
-    color: var(--green);
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-  }
-
-  .dot-live {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--green);
-    box-shadow: 0 0 8px var(--green);
-    animation: pulse 1.4s ease-in-out infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.8); }
-  }
-
-  .top-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-
-  .pill-btn {
-    appearance: none;
-    border: 1px solid var(--border);
-    background: rgba(30, 41, 59, 0.72);
-    color: var(--text);
-    border-radius: 10px;
-    padding: 7px 10px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: all 0.16s ease;
-    white-space: nowrap;
-  }
-
-  .pill-btn:hover {
-    background: rgba(51, 65, 85, 0.85);
-    border-color: rgba(148, 163, 184, 0.38);
-  }
-
-  .pill-btn.active {
-    background: rgba(16, 185, 129, 0.18);
-    border-color: rgba(16, 185, 129, 0.65);
-    color: #6ee7b7;
-  }
-
-  .pill-btn.warn.active {
-    background: rgba(245, 158, 11, 0.18);
-    border-color: rgba(245, 158, 11, 0.7);
-    color: #fcd34d;
-  }
-
-  /* Main layout */
-  .main {
-    display: grid;
-    grid-template-columns: 1fr 360px;
-    flex: 1;
-    min-height: 0;
+    height: 100%;
+    height: 100dvh;
+    background: #000;
     overflow: hidden;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    color: #fff;
   }
 
-  /* Camera Viewport */
-  .viewport-wrap {
+  .stage {
     position: relative;
-    background: #05080c;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     touch-action: none;
   }
 
@@ -185,779 +48,235 @@
     touch-action: none;
   }
 
-  /* Camera HUD overlay */
-  .hud-overlay {
+  /* Minimal floating controls (top-right only) */
+  .controls {
     position: absolute;
-    inset: 12px;
-    pointer-events: none;
+    top: 14px;
+    right: 14px;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    z-index: 20;
   }
 
-  .hud-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .hud-chip {
-    background: rgba(7, 11, 16, 0.72);
+  .ctrl-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(0, 0, 0, 0.52);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #fff;
     border-radius: 999px;
-    padding: 5px 11px;
-    font-size: 11px;
-    font-weight: 600;
-    color: #e2e8f0;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .hud-chip.green {
-    border-color: rgba(16, 185, 129, 0.55);
-    color: #6ee7b7;
-  }
-
-  .hud-chip.amber {
-    border-color: rgba(245, 158, 11, 0.55);
-    color: #fcd34d;
-  }
-
-  .hud-bottom {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .move-callout {
-    pointer-events: auto;
-    background: rgba(7, 11, 16, 0.84);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(16, 185, 129, 0.5);
-    border-radius: 14px;
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(16, 185, 129, 0.16);
-    max-width: 100%;
-  }
-
-  .move-callout-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: rgba(16, 185, 129, 0.2);
-    border: 1px solid rgba(16, 185, 129, 0.5);
-    display: grid;
-    place-items: center;
-    font-size: 20px;
-    flex-shrink: 0;
-  }
-
-  .move-callout-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--green);
-    font-weight: 700;
-  }
-
-  .move-callout-main {
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-  }
-
-  .move-callout-desc {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-
-  /* Side Control Panel */
-  .sidebar {
-    background: var(--panel-solid);
-    border-left: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 12px;
-    gap: 12px;
-  }
-
-  .card {
-    background: rgba(30, 41, 59, 0.36);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 12px;
-  }
-
-  .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-    gap: 8px;
-  }
-
-  .card-title {
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #cbd5e1;
-  }
-
-  /* Eval bar */
-  .eval-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .eval-bar {
-    flex: 1;
-    height: 10px;
-    background: #1e293b;
-    border-radius: 999px;
-    overflow: hidden;
-    position: relative;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .eval-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #e2e8f0, #10b981);
-    width: 50%;
-    transition: width 0.3s ease;
-  }
-
-  .eval-score {
-    font-size: 12px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    min-width: 48px;
-    text-align: right;
-    color: #6ee7b7;
-  }
-
-  /* Segmented controls */
-  .seg-row {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-  }
-
-  .seg-row.three {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .seg-btn {
-    border: 1px solid var(--border);
-    background: rgba(15, 23, 34, 0.7);
-    color: var(--muted);
-    border-radius: 9px;
-    padding: 7px 8px;
+    padding: 8px 12px;
+    font-family: Inter, -apple-system, sans-serif;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s ease;
-    text-align: center;
-  }
-
-  .seg-btn.active {
-    background: rgba(16, 185, 129, 0.2);
-    border-color: rgba(16, 185, 129, 0.7);
-    color: #ecfdf5;
-  }
-
-  /* Mini sync board */
-  .mini-board-wrap {
-    width: 100%;
-    max-width: 260px;
-    margin: 0 auto;
-    aspect-ratio: 1 / 1;
-    border-radius: 10px;
-    overflow: hidden;
-    border: 2px solid rgba(148, 163, 184, 0.28);
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    grid-template-rows: repeat(8, 1fr);
-    user-select: none;
-  }
-
-  .sq {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: clamp(18px, 3vw, 24px);
-    cursor: pointer;
-    transition: background 0.12s ease;
-  }
-
-  .sq.light { background: #e7d4b5; }
-  .sq.dark { background: #9c7248; }
-
-  .sq.hint-from {
-    box-shadow: inset 0 0 0 3px #f59e0b;
-    background: #d9a03b !important;
-  }
-
-  .sq.hint-to {
-    box-shadow: inset 0 0 0 3px #10b981;
-    background: #10b981 !important;
-  }
-
-  .sq.selected {
-    box-shadow: inset 0 0 0 3px #38bdf8;
-    background: rgba(56, 189, 248, 0.75) !important;
-  }
-
-  .sq.last-move {
-    filter: brightness(1.06);
-  }
-
-  .sq.legal-dot::after {
-    content: "";
-    position: absolute;
-    width: 28%;
-    height: 28%;
-    border-radius: 50%;
-    background: rgba(15, 23, 42, 0.42);
-    pointer-events: none;
-  }
-
-  .sq.legal-cap::after {
-    content: "";
-    position: absolute;
-    inset: 10%;
-    border-radius: 50%;
-    border: 3px solid rgba(16, 185, 129, 0.85);
-    pointer-events: none;
-  }
-
-  .piece-w {
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 1px rgba(0, 0, 0, 0.95);
-    line-height: 1;
-  }
-
-  .piece-b {
-    color: #111827;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
-    line-height: 1;
-  }
-
-  .coord-rank {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    font-size: 8px;
-    font-weight: 700;
-    opacity: 0.75;
-    color: #1f2937;
-    pointer-events: none;
-  }
-
-  .coord-file {
-    position: absolute;
-    bottom: 1px;
-    right: 2px;
-    font-size: 8px;
-    font-weight: 700;
-    opacity: 0.75;
-    color: #1f2937;
-    pointer-events: none;
-  }
-
-  /* Action buttons grid */
-  .action-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-
-  .btn {
-    border: 1px solid var(--border);
-    background: rgba(30, 41, 59, 0.85);
-    color: var(--text);
-    border-radius: 10px;
-    padding: 9px 10px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s ease;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .btn:hover { background: rgba(51, 65, 85, 0.95); }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-  .btn-primary {
-    background: linear-gradient(135deg, #10b981, #059669);
-    border-color: rgba(16, 185, 129, 0.8);
-    color: #022c22;
-    grid-column: span 2;
-  }
-
-  .btn-primary:hover {
-    filter: brightness(1.06);
-  }
-
-  /* CV Vision card */
-  .cv-metrics {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-bottom: 8px;
-  }
-  .cv-metric {
-    background: rgba(15, 23, 34, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    border-radius: 8px;
-    padding: 5px 6px;
-    text-align: center;
-  }
-  .cv-metric-val {
-    font-size: 13px;
-    font-weight: 800;
-    color: #38bdf8;
-    font-variant-numeric: tabular-nums;
-  }
-  .cv-metric-lbl {
-    font-size: 9px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-  .cv-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 11px;
-    color: #cbd5e1;
-    margin-top: 6px;
-  }
-  .cv-row input[type="range"] {
-    flex: 1;
-    accent-color: #10b981;
-    cursor: pointer;
-  }
-  .cv-pending {
-    margin-top: 8px;
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.55);
-    border-radius: 10px;
-    padding: 8px;
-    display: none;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .cv-pending.show {
-    display: flex;
-  }
-  .cv-pending-btns {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .cv-status-pill {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: rgba(56, 189, 248, 0.18);
-    color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.4);
-  }
-  .cv-status-pill.warn {
-    background: rgba(245, 158, 11, 0.18);
-    color: #fcd34d;
-    border-color: rgba(245, 158, 11, 0.45);
-  }
-  .cv-status-pill.ok {
-    background: rgba(16, 185, 129, 0.18);
-    color: #6ee7b7;
-    border-color: rgba(16, 185, 129, 0.5);
-  }
-
-  /* History list */
-  .history-list {
-    display: flex;
-    flex-wrap: wrap;
     gap: 5px;
-    max-height: 76px;
-    overflow-y: auto;
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
+    transition: all 0.15s ease;
   }
 
-  .hist-item {
-    background: rgba(15, 23, 34, 0.8);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    border-radius: 6px;
-    padding: 3px 6px;
-    color: #cbd5e1;
+  .ctrl-btn:hover {
+    background: rgba(0, 0, 0, 0.78);
+    border-color: rgba(34, 230, 255, 0.7);
   }
 
-  .hist-item.user {
-    border-color: rgba(16, 185, 129, 0.45);
-    color: #6ee7b7;
+  .ctrl-btn.active {
+    background: rgba(0, 230, 255, 0.2);
+    border-color: #22e6ff;
+    color: #b8f9ff;
   }
 
-  /* Toast */
+  .ctrl-btn.green {
+    border-color: rgba(0, 255, 85, 0.55);
+    color: #86ffac;
+  }
+
+  /* Tiny status dot (top-left) */
+  .status-badge {
+    position: absolute;
+    top: 16px;
+    left: 14px;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: Inter, -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    pointer-events: none;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22e6ff;
+    box-shadow: 0 0 8px #22e6ff;
+    animation: blink 1.3s ease-in-out infinite;
+  }
+
+  .dot.green {
+    background: #00ff55;
+    box-shadow: 0 0 8px #00ff55;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  /* Exact terminal log overlay at bottom (like reference video) */
+  .terminal-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 28px 14px 14px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.52) 60%, transparent 100%);
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  .terminal-log {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+    max-width: 560px;
+  }
+
+  .log-line.accent {
+    color: #5eff96;
+  }
+
+  .log-line.dim {
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  /* Floating toast */
   .toast {
     position: fixed;
-    top: 64px;
+    top: 58px;
     left: 50%;
-    transform: translateX(-50%) translateY(-10px);
-    background: rgba(15, 23, 34, 0.95);
-    border: 1px solid rgba(16, 185, 129, 0.6);
-    color: #f8fafc;
-    padding: 8px 14px;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid rgba(34, 230, 255, 0.55);
+    color: #fff;
+    padding: 7px 14px;
     border-radius: 999px;
+    font-family: Inter, -apple-system, sans-serif;
     font-size: 12px;
     font-weight: 600;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
     opacity: 0;
     pointer-events: none;
-    transition: all 0.22s ease;
-    z-index: 60;
+    transition: opacity 0.2s ease;
+    z-index: 50;
     max-width: 90vw;
     text-align: center;
   }
 
   .toast.show {
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
   }
 
-  .status-line {
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.4;
-  }
-
-  /* Responsive Mobile */
-  @media (max-width: 860px) {
-    .main {
-      grid-template-columns: 1fr;
-      grid-template-rows: 54% 46%;
-    }
-    .sidebar {
-      border-left: none;
-      border-top: 1px solid var(--border);
-      padding: 10px 12px 16px;
-    }
-    .brand-sub { display: none; }
-    .move-callout {
-      padding: 8px 11px;
-      gap: 9px;
-    }
-    .move-callout-main { font-size: 15px; }
-    .mini-board-wrap { max-width: 210px; }
+  @media (max-width: 600px) {
+    .terminal-log { font-size: 10.5px; }
+    .ctrl-btn { padding: 7px 10px; font-size: 11px; }
   }
 </style>
 </head>
 <body>
-<div class="app">
-  <!-- Top bar -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">♞</div>
-      <div>
-        <div class="brand-title">ChessVision AR</div>
-        <div class="brand-sub"><span class="dot-live"></span><span id="modeSubLabel">Demo camera giả lập</span></div>
-      </div>
-    </div>
-    <div class="top-actions">
-      <button id="btnCamera" class="pill-btn" type="button">📷 Camera thật</button>
-      <button id="btnCalib" class="pill-btn warn" type="button">📐 Căn 4 góc</button>
-      <button id="btnVision" class="pill-btn" type="button">🤖 Quét AI</button>
-      <button id="btnSound" class="pill-btn active" type="button">🔊 Âm</button>
-    </div>
-  </header>
+<div class="stage" id="stage">
+  <video id="cameraVideo" autoplay playsinline muted></video>
+  <canvas id="arCanvas"></canvas>
 
-  <!-- Main Workspace -->
-  <main class="main">
-    <!-- Camera + AR Canvas Viewport -->
-    <section class="viewport-wrap" id="viewportWrap">
-      <video id="cameraVideo" autoplay playsinline muted></video>
-      <canvas id="arCanvas"></canvas>
+  <div class="status-badge">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">waiting for game</span>
+  </div>
 
-      <div class="hud-overlay">
-        <div class="hud-top">
-          <div class="hud-chip green" id="turnBadge">
-            <span class="dot-live"></span>
-            <span id="turnText">Lượt Trắng (Bạn)</span>
-          </div>
-          <div class="hud-chip" id="cvHudChip" style="display:none; border-color:rgba(56,189,248,0.5); color:#7dd3fc;">
-            CV • <span id="cvHudText">0ms</span>
-          </div>
-          <div class="hud-chip" id="calibHint">
-            Chạm ô trên bàn AR để đi nước đối thủ
-          </div>
-        </div>
+  <div class="controls">
+    <button id="btnDemo" class="ctrl-btn green" type="button">▶ Demo</button>
+    <button id="btnSide" class="ctrl-btn" type="button">♟ Đen</button>
+    <button id="btnCalib" class="ctrl-btn" type="button">📐 Góc</button>
+    <button id="btnCam" class="ctrl-btn" type="button">📷 Cam</button>
+    <button id="btnReset" class="ctrl-btn" type="button">↺</button>
+  </div>
 
-        <div class="hud-bottom">
-          <div class="move-callout" id="moveCallout">
-            <div class="move-callout-icon" id="calloutIcon">💡</div>
-            <div>
-              <div class="move-callout-title" id="calloutTitle">NƯỚC GỢI Ý TỐT NHẤT</div>
-              <div class="move-callout-main" id="calloutMain">e2 → e4</div>
-              <div class="move-callout-desc" id="calloutDesc">Kiểm soát trung tâm bàn cờ</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Control Sidebar / Bottom Sheet -->
-    <aside class="sidebar">
-      <!-- Eval + AI status -->
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Lợi thế thế cờ</span>
-          <span class="eval-score" id="evalScore">+0.0</span>
-        </div>
-        <div class="eval-row">
-          <div class="eval-bar">
-            <div class="eval-fill" id="evalFill"></div>
-          </div>
-        </div>
-        <div style="margin-top:10px; display:grid; gap:8px;">
-          <div class="seg-row" id="sideToggle">
-            <button type="button" class="seg-btn active" data-side="w">♙ Bạn cầm Trắng</button>
-            <button type="button" class="seg-btn" data-side="b">♟ Bạn cầm Đen</button>
-          </div>
-          <div class="seg-row three" id="depthToggle">
-            <button type="button" class="seg-btn" data-depth="1">Nhanh</button>
-            <button type="button" class="seg-btn active" data-depth="2">Cân bằng</button>
-            <button type="button" class="seg-btn" data-depth="3">Sâu</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Mini sync board -->
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Bàn đồng bộ (nhập nước đối thủ)</span>
-          <span style="font-size:11px; color:var(--green);" id="selectedHint">Chạm quân</span>
-        </div>
-        <div class="mini-board-wrap" id="miniBoard"></div>
-        <div class="status-line" id="boardStatus" style="margin-top:8px; text-align:center;">
-          Ô <strong style="color:#f59e0b">vàng</strong> là quân nên đi, ô <strong style="color:#10b981">xanh lá</strong> là ô đích.
-        </div>
-      </div>
-
-      <!-- Controls -->
-      <div class="card">
-        <div class="action-grid">
-          <button id="btnApplyHint" class="btn btn-primary" type="button">✅ Đi theo nước gợi ý</button>
-          <button id="btnDemoStep" class="btn" type="button">⚡ Đối thủ đi mẫu</button>
-          <button id="btnUndo" class="btn" type="button">↩ Hoàn tác</button>
-          <button id="btnResetCalib" class="btn" type="button">🎯 Đặt lại góc</button>
-          <button id="btnNewGame" class="btn" type="button">🔄 Ván mới</button>
-        </div>
-      </div>
-
-      <!-- AI Computer Vision Scanner -->
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">AI Thị Giác (Quét bàn cờ)</span>
-          <span class="cv-status-pill" id="cvStatusPill">Đang tắt</span>
-        </div>
-        <div class="cv-metrics">
-          <div class="cv-metric">
-            <div class="cv-metric-val" id="cvFps">--</div>
-            <div class="cv-metric-lbl">FPS</div>
-          </div>
-          <div class="cv-metric">
-            <div class="cv-metric-val" id="cvLatency">--</div>
-            <div class="cv-metric-lbl">Độ trễ</div>
-          </div>
-          <div class="cv-metric">
-            <div class="cv-metric-val" id="cvChanged">0 ô</div>
-            <div class="cv-metric-lbl">Biến động</div>
-          </div>
-        </div>
-        <div class="action-grid" style="margin-bottom:6px;">
-          <button id="btnCaptureRef" class="btn" type="button" style="grid-column: span 2;">📸 Chụp mốc bàn cờ hiện tại</button>
-        </div>
-        <div class="cv-row">
-          <label for="sliderSens">Độ nhạy (<span id="sensVal">32</span>)</label>
-          <input id="sliderSens" type="range" min="15" max="65" value="32" />
-        </div>
-        <div class="cv-row">
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-            <input id="chkHeatmap" type="checkbox" checked /> Hiện bản đồ nhiệt CV
-          </label>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-            <input id="chkAutoConfirm" type="checkbox" checked /> Tự đi luôn
-          </label>
-        </div>
-        <div class="cv-pending" id="cvPendingBox">
-          <div style="font-size:12px;font-weight:700;color:#e0f2fe;" id="cvPendingText">Phát hiện nước đi: ...</div>
-          <div class="cv-pending-btns">
-            <button id="btnCvConfirm" class="btn btn-primary" type="button" style="grid-column:auto;padding:6px 8px;">✅ Xác nhận</button>
-            <button id="btnCvDismiss" class="btn" type="button" style="padding:6px 8px;">✕ Bỏ qua</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Move History -->
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Lịch sử nước đi</span>
-          <span style="font-size:11px; color:var(--muted);" id="moveCount">0 nước</span>
-        </div>
-        <div class="history-list" id="historyList">
-          <span style="color:var(--muted);">Chưa có nước đi nào</span>
-        </div>
-      </div>
-    </aside>
-  </main>
+  <div class="terminal-wrap">
+    <div class="terminal-log" id="terminalLog"></div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
 (() => {
-  // ===== Sound FX (Web Audio API) =====
-  let audioCtx = null;
-  let soundEnabled = true;
-
-  function playTone(freq, dur = 0.08, type = 'sine', gainVal = 0.08) {
-    if (!soundEnabled) return;
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
-    } catch (_) {}
-  }
-
-  function sfxMove(isCapture) {
-    if (isCapture) {
-      playTone(220, 0.07, 'triangle', 0.11);
-      setTimeout(() => playTone(140, 0.12, 'sawtooth', 0.06), 40);
-    } else {
-      playTone(520, 0.06, 'sine', 0.07);
-    }
-  }
-
-  function sfxHint() {
-    playTone(660, 0.06, 'sine', 0.045);
-    setTimeout(() => playTone(880, 0.09, 'sine', 0.045), 60);
-  }
-
-  // ===== Toast helper =====
+  // ===== Minimal Toast & Terminal Log =====
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
-  // ===== Chess Engine (Full Legal Rules) =====
+  const logLines = [];
+  function timeStamp() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return `[${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}]`;
+  }
+
+  function addLog(text, type = '') {
+    logLines.push({ t: timeStamp(), text, type });
+    if (logLines.length > 5) logLines.shift();
+    const el = document.getElementById('terminalLog');
+    el.innerHTML = logLines
+      .map(l => `<div class="log-line ${l.type}">${l.t} ${l.text}</div>`)
+      .join('');
+  }
+
+  function setStatus(text, isGreen = false) {
+    document.getElementById('statusText').textContent = text;
+    document.getElementById('statusDot').className = isGreen ? 'dot green' : 'dot';
+  }
+
+  // ===== Chess Engine (Full Legal Rules + Minimax AI) =====
   const FILES = ['a','b','c','d','e','f','g','h'];
-  const PIECE_GLYPH = {
-    wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
-    bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟'
+  const GLYPH = {
+    wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙',
+    bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟'
   };
-  const PIECE_NAME = {
-    K: 'Vua', Q: 'Hậu', R: 'Xe', B: 'Tượng', N: 'Mã', P: 'Tốt'
-  };
-  const PIECE_VALUE = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
-
+  const NAME = { K:'KING', Q:'QUEEN', R:'ROOK', B:'BISHOP', N:'KNIGHT', P:'PAWN' };
+  const VAL = { P:100, N:320, B:330, R:500, Q:900, K:20000 };
   const PST = {
-    P: [
-      [0,0,0,0,0,0,0,0],
-      [50,50,50,50,50,50,50,50],
-      [10,10,20,30,30,20,10,10],
-      [5,5,10,27,27,10,5,5],
-      [0,0,0,24,24,0,0,0],
-      [5,-5,-10,0,0,-10,-5,5],
-      [5,10,10,-20,-20,10,10,5],
-      [0,0,0,0,0,0,0,0]
-    ],
-    N: [
-      [-50,-40,-30,-30,-30,-30,-40,-50],
-      [-40,-20,0,0,0,0,-20,-40],
-      [-30,0,10,15,15,10,0,-30],
-      [-30,5,15,20,20,15,5,-30],
-      [-30,0,15,20,20,15,0,-30],
-      [-30,5,10,15,15,10,5,-30],
-      [-40,-20,0,5,5,0,-20,-40],
-      [-50,-40,-30,-30,-30,-30,-40,-50]
-    ],
-    B: [
-      [-20,-10,-10,-10,-10,-10,-10,-20],
-      [-10,0,0,0,0,0,0,-10],
-      [-10,0,5,10,10,5,0,-10],
-      [-10,5,5,10,10,5,5,-10],
-      [-10,0,10,10,10,10,0,-10],
-      [-10,10,10,10,10,10,10,-10],
-      [-10,5,0,0,0,0,5,-10],
-      [-20,-10,-10,-10,-10,-10,-10,-20]
-    ],
-    R: [
-      [0,0,0,0,0,0,0,0],
-      [5,10,10,10,10,10,10,5],
-      [-5,0,0,0,0,0,0,-5],
-      [-5,0,0,0,0,0,0,-5],
-      [-5,0,0,0,0,0,0,-5],
-      [-5,0,0,0,0,0,0,-5],
-      [-5,0,0,0,0,0,0,-5],
-      [0,0,0,5,5,0,0,0]
-    ],
-    Q: [
-      [-20,-10,-10,-5,-5,-10,-10,-20],
-      [-10,0,0,0,0,0,0,-10],
-      [-10,0,5,5,5,5,0,-10],
-      [-5,0,5,5,5,5,0,-5],
-      [0,0,5,5,5,5,0,-5],
-      [-10,5,5,5,5,5,0,-10],
-      [-10,0,5,0,0,0,0,-10],
-      [-20,-10,-10,-5,-5,-10,-10,-20]
-    ],
-    K: [
-      [-30,-40,-40,-50,-50,-40,-40,-30],
-      [-30,-40,-40,-50,-50,-40,-40,-30],
-      [-30,-40,-40,-50,-50,-40,-40,-30],
-      [-30,-40,-40,-50,-50,-40,-40,-30],
-      [-20,-30,-30,-40,-40,-30,-30,-20],
-      [-10,-20,-20,-20,-20,-20,-20,-10],
-      [20,20,0,0,0,0,20,20],
-      [20,30,10,0,0,10,30,20]
-    ]
+    P: [[0,0,0,0,0,0,0,0],[50,50,50,50,50,50,50,50],[10,10,20,30,30,20,10,10],[5,5,10,27,27,10,5,5],[0,0,0,24,24,0,0,0],[5,-5,-10,0,0,-10,-5,5],[5,10,10,-20,-20,10,10,5],[0,0,0,0,0,0,0,0]],
+    N: [[-50,-40,-30,-30,-30,-30,-40,-50],[-40,-20,0,0,0,0,-20,-40],[-30,0,10,15,15,10,0,-30],[-30,5,15,20,20,15,5,-30],[-30,0,15,20,20,15,0,-30],[-30,5,10,15,15,10,5,-30],[-40,-20,0,5,5,0,-20,-40],[-50,-40,-30,-30,-30,-30,-40,-50]],
+    B: [[-20,-10,-10,-10,-10,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,10,10,5,0,-10],[-10,5,5,10,10,5,5,-10],[-10,0,10,10,10,10,0,-10],[-10,10,10,10,10,10,10,-10],[-10,5,0,0,0,0,5,-10],[-20,-10,-10,-10,-10,-10,-10,-20]],
+    R: [[0,0,0,0,0,0,0,0],[5,10,10,10,10,10,10,5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[0,0,0,5,5,0,0,0]],
+    Q: [[-20,-10,-10,-5,-5,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,5,5,5,0,-10],[-5,0,5,5,5,5,0,-5],[0,0,5,5,5,5,0,-5],[-10,5,5,5,5,5,0,-10],[-10,0,5,0,0,0,0,-10],[-20,-10,-10,-5,-5,-10,-10,-20]],
+    K: [[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-20,-30,-30,-40,-40,-30,-30,-20],[-10,-20,-20,-20,-20,-20,-20,-10],[20,20,0,0,0,0,20,20],[20,30,10,0,0,10,30,20]]
   };
 
-  function initialBoard() {
+  const sq = (r, c) => FILES[c] + (8 - r);
+  const inB = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+
+  function initBoard() {
     return [
       ['bR','bN','bB','bQ','bK','bB','bN','bR'],
       ['bP','bP','bP','bP','bP','bP','bP','bP'],
@@ -975,167 +294,103 @@
       board: s.board.map(r => r.slice()),
       turn: s.turn,
       castling: { ...s.castling },
-      ep: s.ep ? { ...s.ep } : null,
-      lastMove: s.lastMove ? { ...s.lastMove } : null
+      ep: s.ep ? { ...s.ep } : null
     };
   }
 
-  function sqName(r, c) {
-    return FILES[c] + (8 - r);
-  }
-
-  function inBounds(r, c) {
-    return r >= 0 && r < 8 && c >= 0 && c < 8;
-  }
-
   function findKing(board, color) {
-    const target = color + 'K';
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        if (board[r][c] === target) return { r, c };
-      }
-    }
+    const t = color + 'K';
+    for (let r = 0; r < 8; r++)
+      for (let c = 0; c < 8; c++)
+        if (board[r][c] === t) return { r, c };
     return null;
   }
 
-  function isSquareAttacked(board, tr, tc, byColor) {
-    // Pawns
-    const pawnDir = byColor === 'w' ? 1 : -1;
+  function isAttacked(board, tr, tc, by) {
+    const pd = by === 'w' ? 1 : -1;
     for (const dc of [-1, 1]) {
-      const pr = tr + pawnDir, pc = tc + dc;
-      if (inBounds(pr, pc) && board[pr][pc] === byColor + 'P') return true;
+      const pr = tr + pd, pc = tc + dc;
+      if (inB(pr, pc) && board[pr][pc] === by + 'P') return true;
     }
-    // Knights
-    const kMoves = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-    for (const [dr, dc] of kMoves) {
+    for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
       const nr = tr + dr, nc = tc + dc;
-      if (inBounds(nr, nc) && board[nr][nc] === byColor + 'N') return true;
+      if (inB(nr, nc) && board[nr][nc] === by + 'N') return true;
     }
-    // King
-    for (let dr = -1; dr <= 1; dr++) {
-      for (let dc = -1; dc <= 1; dc++) {
-        if (!dr && !dc) continue;
-        const nr = tr + dr, nc = tc + dc;
-        if (inBounds(nr, nc) && board[nr][nc] === byColor + 'K') return true;
-      }
-    }
-    // Rook / Queen
-    const orth = [[-1,0],[1,0],[0,-1],[0,1]];
-    for (const [dr, dc] of orth) {
+    for (let dr = -1; dr <= 1; dr++)
+      for (let dc = -1; dc <= 1; dc++)
+        if ((dr || dc) && inB(tr + dr, tc + dc) && board[tr + dr][tc + dc] === by + 'K') return true;
+    for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
       let nr = tr + dr, nc = tc + dc;
-      while (inBounds(nr, nc)) {
+      while (inB(nr, nc)) {
         const p = board[nr][nc];
-        if (p) {
-          if (p[0] === byColor && (p[1] === 'R' || p[1] === 'Q')) return true;
-          break;
-        }
+        if (p) { if (p[0] === by && (p[1] === 'R' || p[1] === 'Q')) return true; break; }
         nr += dr; nc += dc;
       }
     }
-    // Bishop / Queen
-    const diag = [[-1,-1],[-1,1],[1,-1],[1,1]];
-    for (const [dr, dc] of diag) {
+    for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
       let nr = tr + dr, nc = tc + dc;
-      while (inBounds(nr, nc)) {
+      while (inB(nr, nc)) {
         const p = board[nr][nc];
-        if (p) {
-          if (p[0] === byColor && (p[1] === 'B' || p[1] === 'Q')) return true;
-          break;
-        }
+        if (p) { if (p[0] === by && (p[1] === 'B' || p[1] === 'Q')) return true; break; }
         nr += dr; nc += dc;
       }
     }
     return false;
   }
 
-  function isInCheck(board, color) {
+  function inCheck(board, color) {
     const k = findKing(board, color);
-    if (!k) return false;
-    return isSquareAttacked(board, k.r, k.c, color === 'w' ? 'b' : 'w');
+    return k ? isAttacked(board, k.r, k.c, color === 'w' ? 'b' : 'w') : false;
   }
 
-  function generatePseudoMoves(state, color) {
-    const b = state.board;
-    const moves = [];
-    const opp = color === 'w' ? 'b' : 'w';
-
+  function pseudoMoves(state, color) {
+    const b = state.board, moves = [], opp = color === 'w' ? 'b' : 'w';
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
         const p = b[r][c];
         if (!p || p[0] !== color) continue;
-        const type = p[1];
-
-        if (type === 'P') {
-          const dir = color === 'w' ? -1 : 1;
-          const startRank = color === 'w' ? 6 : 1;
-          const promoRank = color === 'w' ? 0 : 7;
-
+        const t = p[1];
+        if (t === 'P') {
+          const dir = color === 'w' ? -1 : 1, sr = color === 'w' ? 6 : 1, pr = color === 'w' ? 0 : 7;
           const nr = r + dir;
-          if (inBounds(nr, c) && !b[nr][c]) {
-            moves.push({ fr: r, fc: c, tr: nr, tc: c, piece: p, promo: nr === promoRank ? 'Q' : null });
-            const nr2 = r + dir * 2;
-            if (r === startRank && !b[nr2][c]) {
-              moves.push({ fr: r, fc: c, tr: nr2, tc: c, piece: p, doublePush: true });
-            }
+          if (inB(nr, c) && !b[nr][c]) {
+            moves.push({ fr:r, fc:c, tr:nr, tc:c, piece:p, promo: nr === pr ? 'Q' : null });
+            if (r === sr && !b[r + dir * 2][c]) moves.push({ fr:r, fc:c, tr:r + dir * 2, tc:c, piece:p, doublePush:true });
           }
           for (const dc of [-1, 1]) {
             const nc = c + dc;
-            if (!inBounds(nr, nc)) continue;
-            if (b[nr][nc] && b[nr][nc][0] === opp) {
-              moves.push({ fr: r, fc: c, tr: nr, tc: nc, piece: p, captured: b[nr][nc], promo: nr === promoRank ? 'Q' : null });
-            } else if (state.ep && state.ep.r === nr && state.ep.c === nc) {
-              moves.push({ fr: r, fc: c, tr: nr, tc: nc, piece: p, captured: opp + 'P', enPassant: true });
-            }
+            if (!inB(nr, nc)) continue;
+            if (b[nr][nc] && b[nr][nc][0] === opp) moves.push({ fr:r, fc:c, tr:nr, tc:nc, piece:p, captured:b[nr][nc], promo: nr === pr ? 'Q' : null });
+            else if (state.ep && state.ep.r === nr && state.ep.c === nc) moves.push({ fr:r, fc:c, tr:nr, tc:nc, piece:p, captured:opp+'P', enPassant:true });
           }
-        } else if (type === 'N') {
-          const kMoves = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-          for (const [dr, dc] of kMoves) {
+        } else if (t === 'N') {
+          for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
             const nr = r + dr, nc = c + dc;
-            if (!inBounds(nr, nc)) continue;
-            if (!b[nr][nc] || b[nr][nc][0] === opp) {
-              moves.push({ fr: r, fc: c, tr: nr, tc: nc, piece: p, captured: b[nr][nc] || null });
-            }
+            if (inB(nr, nc) && (!b[nr][nc] || b[nr][nc][0] === opp)) moves.push({ fr:r, fc:c, tr:nr, tc:nc, piece:p, captured:b[nr][nc]||null });
           }
-        } else if (type === 'B' || type === 'R' || type === 'Q') {
+        } else if (t === 'B' || t === 'R' || t === 'Q') {
           const dirs = [];
-          if (type !== 'R') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
-          if (type !== 'B') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+          if (t !== 'R') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+          if (t !== 'B') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
           for (const [dr, dc] of dirs) {
             let nr = r + dr, nc = c + dc;
-            while (inBounds(nr, nc)) {
-              if (!b[nr][nc]) {
-                moves.push({ fr: r, fc: c, tr: nr, tc: nc, piece: p });
-              } else {
-                if (b[nr][nc][0] === opp) {
-                  moves.push({ fr: r, fc: c, tr: nr, tc: nc, piece: p, captured: b[nr][nc] });
-                }
-                break;
-              }
+            while (inB(nr, nc)) {
+              if (!b[nr][nc]) moves.push({ fr:r, fc:c, tr:nr, tc:nc, piece:p });
+              else { if (b[nr][nc][0] === opp) moves.push({ fr:r, fc:c, tr:nr, tc:nc, piece:p, captured:b[nr][nc] }); break; }
               nr += dr; nc += dc;
             }
           }
-        } else if (type === 'K') {
-          for (let dr = -1; dr <= 1; dr++) {
-            for (let dc = -1; dc <= 1; dc++) {
-              if (!dr && !dc) continue;
-              const nr = r + dr, nc = c + dc;
-              if (!inBounds(nr, nc)) continue;
-              if (!b[nr][nc] || b[nr][nc][0] === opp) {
-                moves.push({ fr: r, fc: c, tr: nr, tc: nc, piece: p, captured: b[nr][nc] || null });
-              }
-            }
-          }
-          // Castling
-          const home = color === 'w' ? 7 : 0;
-          if (r === home && c === 4 && !isInCheck(b, color)) {
-            if (state.castling[color + 'K'] && !b[home][5] && !b[home][6] &&
-                !isSquareAttacked(b, home, 5, opp) && !isSquareAttacked(b, home, 6, opp)) {
-              moves.push({ fr: home, fc: 4, tr: home, tc: 6, piece: p, castle: 'K' });
-            }
-            if (state.castling[color + 'Q'] && !b[home][3] && !b[home][2] && !b[home][1] &&
-                !isSquareAttacked(b, home, 3, opp) && !isSquareAttacked(b, home, 2, opp)) {
-              moves.push({ fr: home, fc: 4, tr: home, tc: 2, piece: p, castle: 'Q' });
-            }
+        } else if (t === 'K') {
+          for (let dr = -1; dr <= 1; dr++)
+            for (let dc = -1; dc <= 1; dc++)
+              if ((dr || dc) && inB(r+dr, c+dc) && (!b[r+dr][c+dc] || b[r+dr][c+dc][0] === opp))
+                moves.push({ fr:r, fc:c, tr:r+dr, tc:c+dc, piece:p, captured:b[r+dr][c+dc]||null });
+          const h = color === 'w' ? 7 : 0;
+          if (r === h && c === 4 && !inCheck(b, color)) {
+            if (state.castling[color+'K'] && !b[h][5] && !b[h][6] && !isAttacked(b,h,5,opp) && !isAttacked(b,h,6,opp))
+              moves.push({ fr:h, fc:4, tr:h, tc:6, piece:p, castle:'K' });
+            if (state.castling[color+'Q'] && !b[h][3] && !b[h][2] && !b[h][1] && !isAttacked(b,h,3,opp) && !isAttacked(b,h,2,opp))
+              moves.push({ fr:h, fc:4, tr:h, tc:2, piece:p, castle:'Q' });
           }
         }
       }
@@ -1143,473 +398,103 @@
     return moves;
   }
 
-  function applyMoveRaw(state, m) {
-    const next = cloneState(state);
-    const b = next.board;
-    const p = b[m.fr][m.fc];
+  function applyMove(state, m) {
+    const n = cloneState(state), b = n.board, p = b[m.fr][m.fc];
     b[m.fr][m.fc] = null;
-
-    if (m.enPassant) {
-      b[m.fr][m.tc] = null;
-    }
-
-    b[m.tr][m.tc] = m.promo ? (p[0] + m.promo) : p;
-
-    if (m.castle === 'K') {
-      b[m.tr][5] = b[m.tr][7];
-      b[m.tr][7] = null;
-    } else if (m.castle === 'Q') {
-      b[m.tr][3] = b[m.tr][0];
-      b[m.tr][0] = null;
-    }
-
-    // Update castling rights
-    if (p === 'wK') { next.castling.wK = false; next.castling.wQ = false; }
-    if (p === 'bK') { next.castling.bK = false; next.castling.bQ = false; }
-    if (m.fr === 7 && m.fc === 0) next.castling.wQ = false;
-    if (m.fr === 7 && m.fc === 7) next.castling.wK = false;
-    if (m.fr === 0 && m.fc === 0) next.castling.bQ = false;
-    if (m.fr === 0 && m.fc === 7) next.castling.bK = false;
-    if (m.tr === 7 && m.tc === 0) next.castling.wQ = false;
-    if (m.tr === 7 && m.tc === 7) next.castling.wK = false;
-    if (m.tr === 0 && m.tc === 0) next.castling.bQ = false;
-    if (m.tr === 0 && m.tc === 7) next.castling.bK = false;
-
-    next.ep = m.doublePush ? { r: (m.fr + m.tr) / 2, c: m.fc } : null;
-    next.turn = state.turn === 'w' ? 'b' : 'w';
-    next.lastMove = { fr: m.fr, fc: m.fc, tr: m.tr, tc: m.tc, piece: p, captured: m.captured || null, castle: m.castle || null, promo: m.promo || null };
-    return next;
+    if (m.enPassant) b[m.fr][m.tc] = null;
+    b[m.tr][m.tc] = m.promo ? p[0] + m.promo : p;
+    if (m.castle === 'K') { b[m.tr][5] = b[m.tr][7]; b[m.tr][7] = null; }
+    if (m.castle === 'Q') { b[m.tr][3] = b[m.tr][0]; b[m.tr][0] = null; }
+    if (p === 'wK') { n.castling.wK = false; n.castling.wQ = false; }
+    if (p === 'bK') { n.castling.bK = false; n.castling.bQ = false; }
+    if (m.fr===7&&m.fc===0 || m.tr===7&&m.tc===0) n.castling.wQ = false;
+    if (m.fr===7&&m.fc===7 || m.tr===7&&m.tc===7) n.castling.wK = false;
+    if (m.fr===0&&m.fc===0 || m.tr===0&&m.tc===0) n.castling.bQ = false;
+    if (m.fr===0&&m.fc===7 || m.tr===0&&m.tc===7) n.castling.bK = false;
+    n.ep = m.doublePush ? { r:(m.fr+m.tr)/2, c:m.fc } : null;
+    n.turn = state.turn === 'w' ? 'b' : 'w';
+    return n;
   }
 
-  function getLegalMoves(state, color = state.turn) {
-    return generatePseudoMoves(state, color).filter(m => {
-      const next = applyMoveRaw(state, m);
-      return !isInCheck(next.board, color);
-    });
+  function legalMoves(state, color = state.turn) {
+    return pseudoMoves(state, color).filter(m => !inCheck(applyMove(state, m).board, color));
   }
 
-  function evaluateBoard(state) {
-    let score = 0;
-    const b = state.board;
+  function evalBoard(state) {
+    let s = 0;
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
-        const p = b[r][c];
+        const p = state.board[r][c];
         if (!p) continue;
-        const color = p[0];
-        const type = p[1];
-        const pr = color === 'w' ? r : 7 - r;
-        const val = PIECE_VALUE[type] + (PST[type]?.[pr]?.[c] || 0);
-        score += color === 'w' ? val : -val;
+        const pr = p[0] === 'w' ? r : 7 - r;
+        const v = VAL[p[1]] + (PST[p[1]]?.[pr]?.[c] || 0);
+        s += p[0] === 'w' ? v : -v;
       }
     }
-    return score;
+    return s;
   }
 
-  function orderMoves(moves) {
-    return moves.sort((a, b) => {
-      const sa = (a.captured ? PIECE_VALUE[a.captured[1]] * 10 - PIECE_VALUE[a.piece[1]] : 0) + (a.promo ? 800 : 0) + (a.castle ? 60 : 0);
-      const sb = (b.captured ? PIECE_VALUE[b.captured[1]] * 10 - PIECE_VALUE[b.piece[1]] : 0) + (b.promo ? 800 : 0) + (b.castle ? 60 : 0);
-      return sb - sa;
-    });
-  }
-
-  function minimax(state, depth, alpha, beta, maximizing) {
-    const moves = getLegalMoves(state);
-    if (moves.length === 0) {
-      if (isInCheck(state.board, state.turn)) {
-        return maximizing ? -99999 - depth : 99999 + depth;
-      }
-      return 0;
-    }
-    if (depth === 0) return evaluateBoard(state);
-
-    orderMoves(moves);
-    if (maximizing) {
+  function minimax(state, depth, alpha, beta, maxing) {
+    const ms = legalMoves(state);
+    if (!ms.length) return inCheck(state.board, state.turn) ? (maxing ? -99999-depth : 99999+depth) : 0;
+    if (depth === 0) return evalBoard(state);
+    ms.sort((a,b) => (b.captured?VAL[b.captured[1]]:0) - (a.captured?VAL[a.captured[1]]:0));
+    if (maxing) {
       let best = -Infinity;
-      for (const m of moves) {
-        const val = minimax(applyMoveRaw(state, m), depth - 1, alpha, beta, false);
-        if (val > best) best = val;
-        if (val > alpha) alpha = val;
+      for (const m of ms) {
+        const v = minimax(applyMove(state, m), depth-1, alpha, beta, false);
+        if (v > best) best = v;
+        if (v > alpha) alpha = v;
         if (beta <= alpha) break;
       }
       return best;
     } else {
       let best = Infinity;
-      for (const m of moves) {
-        const val = minimax(applyMoveRaw(state, m), depth - 1, alpha, beta, true);
-        if (val < best) best = val;
-        if (val < beta) beta = val;
+      for (const m of ms) {
+        const v = minimax(applyMove(state, m), depth-1, alpha, beta, true);
+        if (v < best) best = v;
+        if (v < beta) beta = v;
         if (beta <= alpha) break;
       }
       return best;
     }
   }
 
-  function findBestMove(state, depth = 2) {
-    const moves = getLegalMoves(state);
-    if (moves.length === 0) return null;
-    orderMoves(moves);
+  function bestMove(state, depth = 2) {
+    const ms = legalMoves(state);
+    if (!ms.length) return null;
     const maxing = state.turn === 'w';
-    let bestMove = moves[0];
-    let bestScore = maxing ? -Infinity : Infinity;
-    for (const m of moves) {
-      const next = applyMoveRaw(state, m);
-      const val = minimax(next, depth - 1, -Infinity, Infinity, !maxing);
-      if ((maxing && val > bestScore) || (!maxing && val < bestScore)) {
-        bestScore = val;
-        bestMove = m;
-      }
+    let best = ms[0], bestV = maxing ? -Infinity : Infinity;
+    for (const m of ms) {
+      const v = minimax(applyMove(state, m), depth - 1, -Infinity, Infinity, !maxing);
+      if ((maxing && v > bestV) || (!maxing && v < bestV)) { bestV = v; best = m; }
     }
-    return { move: bestMove, score: bestScore };
+    return best;
   }
 
-  function describeMove(state, m) {
-    if (!m) return '';
-    const next = applyMoveRaw(state, m);
-    if (isInCheck(next.board, next.turn)) {
-      const oppMoves = getLegalMoves(next);
-      return oppMoves.length === 0 ? 'Chiếu bí! Kết thúc ván!' : 'Chiếu vua đối thủ!';
-    }
-    if (m.castle) return m.castle === 'K' ? 'Nhập thành gần để an toàn Vua' : 'Nhập thành xa để kết nối Xe';
-    if (m.promo) return 'Phong cấp Hậu! Lợi thế áp đảo';
-    if (m.captured) return `Ăn quân ${PIECE_NAME[m.captured[1]]} của đối thủ`;
-    const center = (m.tr >= 3 && m.tr <= 4 && m.tc >= 3 && m.tc <= 4);
-    if (m.piece[1] === 'P' && center) return 'Kiểm soát trung tâm bàn cờ';
-    if ((m.piece[1] === 'N' || m.piece[1] === 'B') && (m.fr === 0 || m.fr === 7)) return `Phát triển quân ${PIECE_NAME[m.piece[1]]}`;
-    return `Di chuyển ${PIECE_NAME[m.piece[1]]} tối ưu thế trận`;
-  }
-
-  function formatMoveNotation(m) {
-    if (!m) return '';
-    if (m.castle === 'K') return 'O-O';
-    if (m.castle === 'Q') return 'O-O-O';
-    const p = m.piece[1] === 'P' ? '' : m.piece[1];
-    const cap = m.captured ? 'x' : '';
-    const promo = m.promo ? '=' + m.promo : '';
-    return `${p}${sqName(m.fr, m.fc)}${cap}${sqName(m.tr, m.tc)}${promo}`;
-  }
-
-  // ===== App State =====
-  let gameState = {
-    board: initialBoard(),
-    turn: 'w',
-    castling: { wK: true, wQ: true, bK: true, bQ: true },
-    ep: null,
-    lastMove: null
-  };
-  let historyStack = [];
-  let moveNotations = [];
-  let playerSide = 'w';
-  let aiDepth = 2;
-  let currentHint = null; // { move, score, reason }
-  let selectedSq = null; // { r, c }
-  let legalForSelected = [];
-
-  // Camera & AR Calibration State
-  let usingRealCamera = false;
-  let cameraStream = null;
-  let calibMode = false;
-  let draggingCorner = -1;
-
-  // ===== On-Device Computer Vision (CV Square-Diff & Motion Lock) =====
-  let visionEnabled = false;
-  let showHeatmap = true;
-  let autoConfirmCv = true;
-  let cvThreshold = 32;
-  let refFeatures = null; // 8x8 array of { r, g, b, edge }
-  let prevFeatures = null;
-  let diffGrid = Array.from({ length: 8 }, () => new Array(8).fill(0));
-  let cvCandidateMove = null; // { move, score }
-  let cvPendingMove = null;
-  let cvStableFrames = 0;
-  let cvLastScanTs = 0;
-  let cvFpsSmooth = 0;
-  let cvLatencyMs = 0;
-  let cvSimFlashMove = null;
-  let cvSimFlashUntil = 0;
-
-  // Offscreen lightweight sampler (fast on any phone CPU)
-  const cvSampler = document.createElement('canvas');
-  cvSampler.width = 160;
-  cvSampler.height = 160;
-  const cvCtx = cvSampler.getContext('2d', { willReadFrequently: true });
-
-  function extractBoardFeatures(sourceEl, srcW, srcH, H) {
-    // Draw current frame into tiny 160x160 buffer via bounding box scale
-    cvCtx.clearRect(0, 0, 160, 160);
-    try {
-      cvCtx.drawImage(sourceEl, 0, 0, 160, 160);
-    } catch (_) {
-      return null;
-    }
-    const img = cvCtx.getImageData(0, 0, 160, 160).data;
-    const sx = 160 / (srcW || 1);
-    const sy = 160 / (srcH || 1);
-
-    const feats = Array.from({ length: 8 }, () => new Array(8));
-    // Sample 3x3 interior points per square (super fast: 64 * 9 = 576 px total!)
-    const offsets = [0.3, 0.5, 0.7];
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const { vr, vc } = boardToView(r, c);
-        let sr = 0, sg = 0, sb = 0, minL = 255, maxL = 0, count = 0;
-        for (let oy = 0; oy < 3; oy++) {
-          for (let ox = 0; ox < 3; ox++) {
-            const u = (vc + offsets[ox]) / 8;
-            const v = (vr + offsets[oy]) / 8;
-            const p = applyH(H, u, v);
-            const ix = Math.max(0, Math.min(159, Math.round(p.x * sx)));
-            const iy = Math.max(0, Math.min(159, Math.round(p.y * sy)));
-            const idx = (iy * 160 + ix) * 4;
-            const R = img[idx], G = img[idx + 1], B = img[idx + 2];
-            const L = 0.299 * R + 0.587 * G + 0.114 * B;
-            sr += R; sg += G; sb += B;
-            if (L < minL) minL = L;
-            if (L > maxL) maxL = L;
-            count++;
-          }
-        }
-        feats[r][c] = {
-          r: sr / count,
-          g: sg / count,
-          b: sb / count,
-          edge: maxL - minL
-        };
-      }
-    }
-    return feats;
-  }
-
-  function featureDist(a, b) {
-    const dr = a.r - b.r;
-    const dg = a.g - b.g;
-    const db = a.b - b.b;
-    const de = (a.edge - b.edge) * 0.55;
-    return Math.sqrt(dr * dr + dg * dg + db * db + de * de);
-  }
-
-  function captureReferenceBaseline(silent = false) {
-    const H = getBoardHomography();
-    const srcEl = usingRealCamera ? video : canvas;
-    const srcW = usingRealCamera ? canvasW : canvasW;
-    const srcH = usingRealCamera ? canvasH : canvasH;
-    const f = extractBoardFeatures(srcEl, srcW, srcH, H);
-    if (!f) {
-      if (!silent) showToast('Chưa lấy được khung hình để chụp mốc');
-      return false;
-    }
-    refFeatures = f;
-    prevFeatures = f;
-    cvStableFrames = 0;
-    cvCandidateMove = null;
-    diffGrid = Array.from({ length: 8 }, () => new Array(8).fill(0));
-    if (!silent) {
-      updateCvStatus('Đang quét', 'ok');
-      showToast('Đã chụp mốc 64 ô bàn cờ!');
-    }
-    return true;
-  }
-
-  function updateCvStatus(text, level = '') {
-    const pill = document.getElementById('cvStatusPill');
-    if (!pill) return;
-    pill.textContent = text;
-    pill.className = 'cv-status-pill' + (level ? ' ' + level : '');
-  }
-
-  function matchBestLegalMoveFromDiff(grid, threshold) {
-    const legal = getLegalMoves(gameState);
-    if (!legal.length) return null;
-
-    let best = null;
-    let bestScore = 0;
-    for (const m of legal) {
-      const dFrom = grid[m.fr][m.fc];
-      const dTo = grid[m.tr][m.tc];
-      if (dFrom < threshold * 0.85 || dTo < threshold * 0.85) continue;
-      let score = dFrom + dTo;
-      if (m.castle === 'K') score += grid[m.tr][7] * 0.4 + grid[m.tr][5] * 0.4;
-      if (m.castle === 'Q') score += grid[m.tr][0] * 0.4 + grid[m.tr][3] * 0.4;
-      if (score > bestScore) {
-        bestScore = score;
-        best = m;
-      }
-    }
-    return best ? { move: best, score: bestScore } : null;
-  }
-
-  function runVisionScan(ts, H) {
-    if (!visionEnabled || calibMode) return;
-    // Throttle to ~15 Hz for ultra-low battery & smooth UI on phones
-    if (ts - cvLastScanTs < 66) return;
-    const dt = cvLastScanTs ? (ts - cvLastScanTs) : 66;
-    cvLastScanTs = ts;
-    const instFps = 1000 / Math.max(16, dt);
-    cvFpsSmooth = cvFpsSmooth ? cvFpsSmooth * 0.8 + instFps * 0.2 : instFps;
-
-    const t0 = performance.now();
-    const srcEl = usingRealCamera ? video : canvas;
-    const feats = extractBoardFeatures(srcEl, canvasW, canvasH, H);
-    if (!feats) return;
-
-    // Auto-capture initial baseline if missing
-    if (!refFeatures) {
-      refFeatures = feats;
-      prevFeatures = feats;
-      updateCvStatus('Đã tạo mốc', 'ok');
-    }
-
-    // Compare against reference & previous frame (motion stability)
-    let changedCount = 0;
-    let frameMotion = 0;
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const d = featureDist(feats[r][c], refFeatures[r][c]);
-        diffGrid[r][c] = d;
-        if (d >= cvThreshold) changedCount++;
-        if (prevFeatures) {
-          frameMotion += featureDist(feats[r][c], prevFeatures[r][c]);
-        }
-      }
-    }
-    prevFeatures = feats;
-    const avgMotion = frameMotion / 64;
-
-    // Simulated CV spike when user clicks "Đối thủ đi mẫu"
-    if (cvSimFlashMove && ts < cvSimFlashUntil) {
-      diffGrid[cvSimFlashMove.fr][cvSimFlashMove.fc] = Math.max(diffGrid[cvSimFlashMove.fr][cvSimFlashMove.fc], cvThreshold * 2.2);
-      diffGrid[cvSimFlashMove.tr][cvSimFlashMove.tc] = Math.max(diffGrid[cvSimFlashMove.tr][cvSimFlashMove.tc], cvThreshold * 2.5);
-      changedCount = Math.max(changedCount, 2);
-    }
-
-    cvLatencyMs = performance.now() - t0;
-
-    // Update telemetry UI
-    const fpsEl = document.getElementById('cvFps');
-    const latEl = document.getElementById('cvLatency');
-    const chgEl = document.getElementById('cvChanged');
-    const hudTxt = document.getElementById('cvHudText');
-    if (fpsEl) fpsEl.textContent = Math.round(cvFpsSmooth);
-    if (latEl) latEl.textContent = cvLatencyMs.toFixed(1) + 'ms';
-    if (chgEl) chgEl.textContent = changedCount + ' ô';
-    if (hudTxt) hudTxt.textContent = `${Math.round(cvFpsSmooth)}fps • ${cvLatencyMs.toFixed(1)}ms`;
-
-    // Hand occlusion / camera shake detection
-    if (changedCount >= 10 || avgMotion > 22) {
-      cvStableFrames = 0;
-      cvCandidateMove = null;
-      updateCvStatus('Tay che / rung', 'warn');
-      return;
-    }
-
-    // Only auto-detect moves on opponent's turn (or during demo flash)
-    if (gameState.turn === playerSide) {
-      updateCvStatus('Chờ bạn đi', 'ok');
-      cvStableFrames = 0;
-      return;
-    }
-
-    const match = matchBestLegalMoveFromDiff(diffGrid, cvThreshold);
-    if (match && changedCount >= 2 && changedCount <= 6) {
-      if (cvCandidateMove && cvCandidateMove.fr === match.move.fr && cvCandidateMove.fc === match.move.fc &&
-          cvCandidateMove.tr === match.move.tr && cvCandidateMove.tc === match.move.tc) {
-        cvStableFrames++;
-      } else {
-        cvCandidateMove = match.move;
-        cvStableFrames = 1;
-      }
-      updateCvStatus(`Khóa ${cvStableFrames}/6...`, 'warn');
-
-      if (cvStableFrames >= 6 && !cvPendingMove) {
-        cvStableFrames = 0;
-        const detected = match.move;
-        cvCandidateMove = null;
-        if (autoConfirmCv) {
-          executeMove(detected);
-          captureReferenceBaseline(true);
-          updateCvStatus('Đã bắt nước!', 'ok');
-          showToast(`🤖 AI quét thấy: ${formatMoveNotation(detected)}`);
-        } else {
-          cvPendingMove = detected;
-          document.getElementById('cvPendingText').textContent = `Phát hiện nước đi: ${PIECE_NAME[detected.piece[1]]} ${sqName(detected.fr, detected.fc)} → ${sqName(detected.tr, detected.tc)} (${formatMoveNotation(detected)})`;
-          document.getElementById('cvPendingBox').classList.add('show');
-          updateCvStatus('Chờ xác nhận', 'warn');
-          sfxHint();
-        }
-      }
-    } else {
-      cvStableFrames = Math.max(0, cvStableFrames - 1);
-      if (changedCount === 0) {
-        updateCvStatus('Đang quét...', 'ok');
-      } else {
-        updateCvStatus(`Biến động (${changedCount})`, 'warn');
-      }
-    }
-  }
-
-  // Normalized corners [TL(a8/h1), TR, BR, BL] relative to canvas width/height
-  const DEFAULT_CORNERS = [
-    { x: 0.23, y: 0.17 },
-    { x: 0.77, y: 0.17 },
-    { x: 0.90, y: 0.84 },
-    { x: 0.10, y: 0.84 }
-  ];
-  let corners = DEFAULT_CORNERS.map(c => ({ ...c }));
-
-  const canvas = document.getElementById('arCanvas');
-  const ctx = canvas.getContext('2d');
-  const video = document.getElementById('cameraVideo');
-  const viewportWrap = document.getElementById('viewportWrap');
-
-  let canvasW = 800, canvasH = 600;
-  let dpr = 1;
-
-  function resizeCanvas() {
-    const rect = viewportWrap.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvasW = Math.max(100, rect.width);
-    canvasH = Math.max(100, rect.height);
-    canvas.width = Math.round(canvasW * dpr);
-    canvas.height = Math.round(canvasH * dpr);
-    canvas.style.width = canvasW + 'px';
-    canvas.style.height = canvasH + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  // Bilinear perspective mapping from board UV (0..1, 0..1) to canvas pixel (x, y)
-  // For realistic perspective foreshortening, use projective interpolation via homography!
-  function computeHomography(srcPts, dstPts) {
-    // Solves 8x8 linear system for H mapping src -> dst
-    const A = [];
-    const b = [];
+  // ===== Perspective Homography =====
+  function computeH(src, dst) {
+    const A = [], b = [];
     for (let i = 0; i < 4; i++) {
-      const [x, y] = srcPts[i];
-      const [X, Y] = dstPts[i];
-      A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]);
-      b.push(X);
-      A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]);
-      b.push(Y);
+      const [x, y] = src[i], [X, Y] = dst[i];
+      A.push([x,y,1,0,0,0,-x*X,-y*X]); b.push(X);
+      A.push([0,0,0,x,y,1,-x*Y,-y*Y]); b.push(Y);
     }
-    // Gaussian elimination
-    const n = 8;
-    for (let i = 0; i < n; i++) {
-      let maxRow = i;
-      for (let k = i + 1; k < n; k++) {
-        if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) maxRow = k;
-      }
-      [A[i], A[maxRow]] = [A[maxRow], A[i]];
-      [b[i], b[maxRow]] = [b[maxRow], b[i]];
-      const pivot = A[i][i] || 1e-12;
-      for (let k = i + 1; k < n; k++) {
-        const f = A[k][i] / pivot;
-        for (let j = i; j < n; j++) A[k][j] -= f * A[i][j];
+    for (let i = 0; i < 8; i++) {
+      let mr = i;
+      for (let k = i+1; k < 8; k++) if (Math.abs(A[k][i]) > Math.abs(A[mr][i])) mr = k;
+      [A[i], A[mr]] = [A[mr], A[i]]; [b[i], b[mr]] = [b[mr], b[i]];
+      const pv = A[i][i] || 1e-12;
+      for (let k = i+1; k < 8; k++) {
+        const f = A[k][i] / pv;
+        for (let j = i; j < 8; j++) A[k][j] -= f * A[i][j];
         b[k] -= f * b[i];
       }
     }
     const h = new Array(8).fill(0);
-    for (let i = n - 1; i >= 0; i--) {
+    for (let i = 7; i >= 0; i--) {
       let sum = b[i];
-      for (let j = i + 1; j < n; j++) sum -= A[i][j] * h[j];
+      for (let j = i+1; j < 8; j++) sum -= A[i][j] * h[j];
       h[i] = sum / (A[i][i] || 1e-12);
     }
     h.push(1);
@@ -1617,274 +502,308 @@
   }
 
   function applyH(H, u, v) {
-    const d = H[6] * u + H[7] * v + H[8];
-    return {
-      x: (H[0] * u + H[1] * v + H[2]) / d,
-      y: (H[3] * u + H[4] * v + H[5]) / d
-    };
+    const d = H[6]*u + H[7]*v + H[8];
+    return { x: (H[0]*u + H[1]*v + H[2]) / d, y: (H[3]*u + H[4]*v + H[5]) / d };
   }
 
-  function getCornerPx() {
-    return corners.map(c => [c.x * canvasW, c.y * canvasH]);
+  // ===== State =====
+  const stage = document.getElementById('stage');
+  const video = document.getElementById('cameraVideo');
+  const canvas = document.getElementById('arCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let W = 800, H_px = 600, dpr = 1;
+  let playerSide = 'b'; // Matches reference video (playing Black vs White!)
+  let state = { board: initBoard(), turn: 'w', castling: {wK:true,wQ:true,bK:true,bQ:true}, ep: null };
+  let hintMove = null;
+  let usingCam = false;
+  let camStream = null;
+  let calibMode = false;
+  let dragIdx = -1;
+  let wakeLock = null;
+  let demoTimer = null;
+
+  // Perspective corners (matching angled over-the-table POV from the video)
+  let corners = [
+    { x: 0.22, y: 0.34 },
+    { x: 0.78, y: 0.34 },
+    { x: 0.93, y: 0.80 },
+    { x: 0.07, y: 0.80 }
+  ];
+
+  // Continuous CV Scanner state
+  const sampler = document.createElement('canvas');
+  sampler.width = 160;
+  sampler.height = 160;
+  const sCtx = sampler.getContext('2d', { willReadFrequently: true });
+  let refFeats = null;
+  let prevFeats = null;
+  let lastScanTs = 0;
+  let candidate = null;
+  let stableCount = 0;
+  const CV_THRESHOLD = 30;
+  const LOCK_FRAMES = 5;
+
+  function resize() {
+    const rect = stage.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(100, rect.width);
+    H_px = Math.max(100, rect.height);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H_px * dpr);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H_px + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function getBoardHomography() {
-    const dst = getCornerPx();
-    return computeHomography([[0,0],[1,0],[1,1],[0,1]], dst);
-  }
+  const cornerPx = () => corners.map(c => [c.x * W, c.y * H_px]);
+  const boardH = () => computeH([[0,0],[1,0],[1,1],[0,1]], cornerPx());
+  const invBoardH = () => computeH(cornerPx(), [[0,0],[1,0],[1,1],[0,1]]);
+  const b2v = (r, c) => playerSide === 'w' ? { vr: r, vc: c } : { vr: 7 - r, vc: 7 - c };
+  const v2b = (vr, vc) => playerSide === 'w' ? { r: vr, c: vc } : { r: 7 - vr, c: 7 - vc };
 
-  function getInverseHomography() {
-    const dst = getCornerPx();
-    return computeHomography(dst, [[0,0],[1,0],[1,1],[0,1]]);
-  }
-
-  // Visual row/col conversion depending on playerSide
-  function boardToView(r, c) {
-    return playerSide === 'w' ? { vr: r, vc: c } : { vr: 7 - r, vc: 7 - c };
-  }
-
-  function viewToBoard(vr, vc) {
-    return playerSide === 'w' ? { r: vr, c: vc } : { r: 7 - vr, c: 7 - vc };
-  }
-
-  function squarePoly(H, r, c) {
-    const { vr, vc } = boardToView(r, c);
-    const u0 = vc / 8, u1 = (vc + 1) / 8;
-    const v0 = vr / 8, v1 = (vr + 1) / 8;
+  function sqPoly(H, r, c) {
+    const { vr, vc } = b2v(r, c);
     return [
-      applyH(H, u0, v0),
-      applyH(H, u1, v0),
-      applyH(H, u1, v1),
-      applyH(H, u0, v1)
+      applyH(H, vc/8, vr/8),
+      applyH(H, (vc+1)/8, vr/8),
+      applyH(H, (vc+1)/8, (vr+1)/8),
+      applyH(H, vc/8, (vr+1)/8)
     ];
   }
 
-  function squareCenter(H, r, c) {
-    const { vr, vc } = boardToView(r, c);
-    return applyH(H, (vc + 0.5) / 8, (vr + 0.5) / 8);
+  function sqCenter(H, r, c) {
+    const { vr, vc } = b2v(r, c);
+    return applyH(H, (vc+0.5)/8, (vr+0.5)/8);
   }
 
-  function drawPoly(pts, fill, stroke, lineWidth = 1) {
+  function drawPoly(pts, fill, stroke, lw = 1) {
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pts[0].y);
     for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
     ctx.closePath();
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
   }
 
-  // ===== Render AR Scene Loop =====
-  function renderFrame(ts) {
-    const t = ts * 0.001;
-    ctx.clearRect(0, 0, canvasW, canvasH);
+  // ===== Real Camera Continuous Computer Vision =====
+  function sampleCameraFeatures(H) {
+    if (!usingCam || !video.videoWidth || !video.videoHeight || video.readyState < 2) return null;
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const viewR = W / (H_px || 1), vidR = vw / vh;
+    let sx = 0, sy = 0, sw = vw, sh = vh;
+    if (vidR > viewR) { sw = vh * viewR; sx = (vw - sw) / 2; }
+    else { sh = vw / viewR; sy = (vh - sh) / 2; }
 
-    // If demo mode, draw realistic table + physical wooden chessboard perspective
-    if (!usingRealCamera) {
-      const bgGrad = ctx.createRadialGradient(canvasW * 0.5, canvasH * 0.4, 40, canvasW * 0.5, canvasH * 0.5, Math.max(canvasW, canvasH) * 0.78);
-      bgGrad.addColorStop(0, '#3e2d20');
-      bgGrad.addColorStop(0.55, '#241911');
-      bgGrad.addColorStop(1, '#100c08');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, canvasW, canvasH);
+    sCtx.clearRect(0, 0, 160, 160);
+    try { sCtx.drawImage(video, sx, sy, sw, sh, 0, 0, 160, 160); }
+    catch (_) { return null; }
 
-      // Subtle wood grain table lines
-      ctx.strokeStyle = 'rgba(255, 220, 180, 0.035)';
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 18; i++) {
-        const y = (i / 18) * canvasH;
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.bezierCurveTo(canvasW * 0.35, y + Math.sin(i) * 14, canvasW * 0.7, y - Math.cos(i) * 12, canvasW, y + 6);
-        ctx.stroke();
-      }
-    }
+    const img = sCtx.getImageData(0, 0, 160, 160).data;
+    const fx = 160 / (W || 1), fy = 160 / (H_px || 1);
+    const feats = Array.from({ length: 8 }, () => new Array(8));
+    const offs = [0.3, 0.5, 0.7];
+    let totalL = 0;
 
-    const H = getBoardHomography();
-
-    // Draw wooden board frame in demo mode
-    if (!usingRealCamera) {
-      const pad = 0.055;
-      const framePts = [
-        applyH(H, -pad, -pad),
-        applyH(H, 1 + pad, -pad),
-        applyH(H, 1 + pad, 1 + pad),
-        applyH(H, -pad, 1 + pad)
-      ];
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.65)';
-      ctx.shadowBlur = 32;
-      ctx.shadowOffsetY = 18;
-      drawPoly(framePts, '#4c321d', '#7c5534', 2);
-      ctx.restore();
-    }
-
-    // Draw squares
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
-        const pts = squarePoly(H, r, c);
-        const isLight = (r + c) % 2 === 0;
-        if (!usingRealCamera) {
-          drawPoly(pts, isLight ? '#e8d5b7' : '#8c6239', 'rgba(0,0,0,0.12)', 0.7);
-        } else {
-          // Real camera mode: crisp semi-transparent AR grid overlay
-          drawPoly(pts, 'rgba(16, 185, 129, 0.03)', 'rgba(16, 185, 129, 0.32)', 1);
+        const { vr, vc } = b2v(r, c);
+        let sr = 0, sg = 0, sb = 0, minL = 255, maxL = 0;
+        for (let oy = 0; oy < 3; oy++) {
+          for (let ox = 0; ox < 3; ox++) {
+            const p = applyH(H, (vc + offs[ox]) / 8, (vr + offs[oy]) / 8);
+            const ix = Math.max(0, Math.min(159, Math.round(p.x * fx)));
+            const iy = Math.max(0, Math.min(159, Math.round(p.y * fy)));
+            const i = (iy * 160 + ix) * 4;
+            const R = img[i], G = img[i+1], B = img[i+2];
+            const L = 0.299*R + 0.587*G + 0.114*B;
+            sr += R; sg += G; sb += B;
+            if (L < minL) minL = L;
+            if (L > maxL) maxL = L;
+          }
         }
+        const mr = sr/9, mg = sg/9, mb = sb/9;
+        const luma = 0.299*mr + 0.587*mg + 0.114*mb;
+        totalL += luma;
+        feats[r][c] = { r:mr, g:mg, b:mb, luma, edge:maxL-minL };
+      }
+    }
+    const avgL = totalL / 64;
+    for (let r = 0; r < 8; r++)
+      for (let c = 0; c < 8; c++)
+        feats[r][c].nl = feats[r][c].luma - avgL;
+    return feats;
+  }
 
-        // Last move subtle tint
-        if (gameState.lastMove) {
-          const lm = gameState.lastMove;
-          if ((lm.fr === r && lm.fc === c) || (lm.tr === r && lm.tc === c)) {
-            drawPoly(pts, 'rgba(56, 189, 248, 0.25)', 'rgba(56, 189, 248, 0.55)', 1.2);
+  function featDist(a, b) {
+    const dnl = (a.nl - b.nl) * 1.1;
+    const dc = ((a.r-a.g)-(b.r-b.g))*0.5 + ((a.b-a.g)-(b.b-b.g))*0.5;
+    const de = (a.edge - b.edge) * 0.65;
+    return Math.sqrt(dnl*dnl + dc*dc + de*de);
+  }
+
+  function commitMove(m, source = 'auto') {
+    const wasOpp = state.turn !== playerSide;
+    const pName = NAME[m.piece[1]].toLowerCase();
+    const moveStr = `${pName} ${sq(m.fr, m.fc)}->${sq(m.tr, m.tc)}`;
+    state = applyMove(state, m);
+    hintMove = null;
+    refFeats = null; // refresh baseline for next move
+
+    if (wasOpp) {
+      addLog(`opponent turn finished: ${moveStr}`);
+      addLog('query engine with board positioning', 'dim');
+      setStatus('thinking...', false);
+      setTimeout(() => {
+        const bm = bestMove(state, 2);
+        if (bm) {
+          hintMove = bm;
+          const bName = NAME[bm.piece[1]].toLowerCase();
+          addLog(`new move sent to rendering: ${bName} ${sq(bm.fr, bm.fc)}->${sq(bm.tr, bm.tc)}`, 'accent');
+          setStatus(`${bName} ${sq(bm.fr, bm.fc)} -> ${sq(bm.tr, bm.tc)}`, true);
+        } else {
+          addLog('game over', 'accent');
+          setStatus('game over', false);
+        }
+      }, 220);
+    } else {
+      addLog(`player move confirmed: ${moveStr}`, 'accent');
+      setStatus('waiting for opponent', false);
+    }
+  }
+
+  function runContinuousCV(ts, H) {
+    if (!usingCam || calibMode) return;
+    if (ts - lastScanTs < 75) return;
+    lastScanTs = ts;
+
+    const feats = sampleCameraFeatures(H);
+    if (!feats) return;
+    if (!refFeats) { refFeats = feats; prevFeats = feats; return; }
+
+    const diff = Array.from({ length: 8 }, () => new Array(8).fill(0));
+    let changed = 0, motion = 0;
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const d = featDist(feats[r][c], refFeats[r][c]);
+        diff[r][c] = d;
+        if (d >= CV_THRESHOLD) changed++;
+        if (prevFeats) motion += featDist(feats[r][c], prevFeats[r][c]);
+      }
+    }
+    prevFeats = feats;
+    if (changed >= 10 || motion / 64 > 22) {
+      stableCount = 0; candidate = null;
+      return;
+    }
+
+    // Gentle lighting adaptation on unchanged squares
+    if (motion / 64 < 5 && changed <= 1) {
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (diff[r][c] < CV_THRESHOLD * 0.55) {
+            const rf = refFeats[r][c], cf = feats[r][c], a = 0.04;
+            rf.r += (cf.r - rf.r)*a; rf.g += (cf.g - rf.g)*a; rf.b += (cf.b - rf.b)*a;
+            rf.nl += (cf.nl - rf.nl)*a; rf.edge += (cf.edge - rf.edge)*a;
           }
         }
       }
     }
 
-    // Real-time CV Heatmap Overlay (cyan/orange diff energy per square)
-    if (visionEnabled && showHeatmap && !calibMode) {
+    if (changed < 2 || changed > 6) { stableCount = 0; return; }
+
+    // Match changed squares to best legal move
+    let best = null, bestScore = 0;
+    for (const m of legalMoves(state)) {
+      const df = diff[m.fr][m.fc], dt = diff[m.tr][m.tc];
+      if (df < CV_THRESHOLD * 0.85 || dt < CV_THRESHOLD * 0.85) continue;
+      let sc = df + dt;
+      if (m.castle === 'K') sc += (diff[m.tr][7] + diff[m.tr][5]) * 0.35;
+      if (m.castle === 'Q') sc += (diff[m.tr][0] + diff[m.tr][3]) * 0.35;
+      if (sc > bestScore) { bestScore = sc; best = m; }
+    }
+
+    if (best) {
+      if (candidate && candidate.fr===best.fr && candidate.fc===best.fc && candidate.tr===best.tr && candidate.tc===best.tc) {
+        stableCount++;
+      } else {
+        candidate = best; stableCount = 1;
+      }
+      if (stableCount >= LOCK_FRAMES) {
+        stableCount = 0; candidate = null;
+        commitMove(best, 'cv');
+      }
+    }
+  }
+
+  // ===== Render Loop (Exact Video Aesthetic) =====
+  function render(ts) {
+    ctx.clearRect(0, 0, W, H_px);
+    const H = boardH();
+
+    // Simulated realistic outdoor table + green/white tournament chess mat (like video!)
+    if (!usingCam) {
+      const g = ctx.createLinearGradient(0, 0, 0, H_px);
+      g.addColorStop(0, '#1f2933');
+      g.addColorStop(0.32, '#162925');
+      g.addColorStop(1, '#0b1713');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H_px);
+
+      // Mat border
+      const pad = 0.045;
+      const mat = [applyH(H,-pad,-pad), applyH(H,1+pad,-pad), applyH(H,1+pad,1+pad), applyH(H,-pad,1+pad)];
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.65)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 16;
+      drawPoly(mat, '#eef2f3', 'rgba(0,0,0,0.35)', 1.5);
+      ctx.restore();
+
+      // Tournament green & white squares
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
-          const d = diffGrid[r][c];
-          if (d < cvThreshold * 0.45) continue;
-          const intensity = Math.min(1, d / (cvThreshold * 2.2));
-          const pts = squarePoly(H, r, c);
-          const color = d >= cvThreshold
-            ? `rgba(249, 115, 22, ${0.18 + intensity * 0.42})`
-            : `rgba(56, 189, 248, ${0.08 + intensity * 0.22})`;
-          const stroke = d >= cvThreshold ? 'rgba(251, 146, 60, 0.85)' : 'rgba(56, 189, 248, 0.45)';
-          drawPoly(pts, color, stroke, d >= cvThreshold ? 2 : 1);
+          const isLight = (r + c) % 2 === 0;
+          drawPoly(sqPoly(H, r, c), isLight ? '#f4f6f4' : '#2d5c45', 'rgba(0,0,0,0.08)', 0.5);
         }
       }
-    }
 
-    // Highlight suggested move directly on the camera frame!
-    const pulse = 0.5 + 0.5 * Math.sin(t * 5.2);
-    if (currentHint && currentHint.move && !calibMode) {
-      const hm = currentHint.move;
-      const fromPts = squarePoly(H, hm.fr, hm.fc);
-      const toPts = squarePoly(H, hm.tr, hm.tc);
-
-      // Source square: Amber glow
-      drawPoly(fromPts, `rgba(245, 158, 11, ${0.30 + pulse * 0.14})`, '#fbbf24', 3);
-
-      // Target square: BRIGHT EMERALD GREEN glow ("hiện xanh ô đó lên")
-      ctx.save();
-      ctx.shadowColor = 'rgba(16, 185, 129, 0.9)';
-      ctx.shadowBlur = 14 + pulse * 10;
-      drawPoly(toPts, `rgba(16, 185, 129, ${0.42 + pulse * 0.24})`, '#34d399', 4);
-      ctx.restore();
-
-      // Inner pulsing corner markers on target square
-      const p0 = toPts[0], p1 = toPts[1], p2 = toPts[2], p3 = toPts[3];
-      const tc = squareCenter(H, hm.tr, hm.tc);
-      const fc = squareCenter(H, hm.fr, hm.fc);
-
-      // Animated AR Arrow from Source -> Target
-      const dx = tc.x - fc.x;
-      const dy = tc.y - fc.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const ux = dx / len, uy = dy / len;
-      const startX = fc.x + ux * 10;
-      const startY = fc.y + uy * 10;
-      const endX = tc.x - ux * 12;
-      const endY = tc.y - uy * 12;
-
-      ctx.save();
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.95)';
-      ctx.lineWidth = Math.max(4, Math.min(8, canvasW * 0.008));
-      ctx.lineCap = 'round';
-      ctx.shadowColor = 'rgba(16, 185, 129, 0.9)';
-      ctx.shadowBlur = 12;
-      ctx.beginPath();
-      ctx.moveTo(startX, startY);
-      ctx.lineTo(endX, endY);
-      ctx.stroke();
-
-      // Arrowhead
-      const headLen = Math.max(14, Math.min(24, canvasW * 0.025));
-      const angle = Math.atan2(dy, dx);
-      ctx.fillStyle = '#34d399';
-      ctx.beginPath();
-      ctx.moveTo(tc.x - ux * 2, tc.y - uy * 2);
-      ctx.lineTo(tc.x - headLen * Math.cos(angle - 0.5), tc.y - headLen * Math.sin(angle - 0.5));
-      ctx.lineTo(tc.x - headLen * Math.cos(angle + 0.5), tc.y - headLen * Math.sin(angle + 0.5));
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // Subtle glowing beacon ring on target square center
-      const ringR = 10 + pulse * 10;
-      ctx.save();
-      ctx.strokeStyle = `rgba(110, 231, 183, ${0.9 - pulse * 0.55})`;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(tc.x, tc.y, ringR, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      // Coordinate badge on target square
-      ctx.save();
-      const label = sqName(hm.tr, hm.tc).toUpperCase();
-      ctx.font = '800 11px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'rgba(2, 44, 34, 0.85)';
-      ctx.fillRect((p0.x + p1.x + p2.x + p3.x)/4 - 14, tc.y - 26, 28, 16);
-      ctx.fillStyle = '#6ee7b7';
-      ctx.fillText(label, tc.x, tc.y - 18);
-      ctx.restore();
-    }
-
-    // Highlight selected square & legal moves on AR overlay
-    if (selectedSq && !calibMode) {
-      drawPoly(squarePoly(H, selectedSq.r, selectedSq.c), 'rgba(56, 189, 248, 0.4)', '#38bdf8', 3);
-      for (const m of legalForSelected) {
-        const cPt = squareCenter(H, m.tr, m.tc);
-        ctx.save();
-        ctx.fillStyle = m.captured ? 'rgba(239, 68, 68, 0.75)' : 'rgba(56, 189, 248, 0.75)';
-        ctx.beginPath();
-        ctx.arc(cPt.x, cPt.y, m.captured ? 12 : 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    // Draw pieces on demo board (hide synthetic pieces in real camera mode so real pieces show!)
-    if (!usingRealCamera) {
+      // Draw chess pieces
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
-          const p = gameState.board[r][c];
+          const p = state.board[r][c];
           if (!p) continue;
-          const pts = squarePoly(H, r, c);
-          const sqW = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-          const ctr = squareCenter(H, r, c);
-          const fontSize = Math.max(16, Math.min(54, sqW * 0.78));
+          const pts = sqPoly(H, r, c);
+          const sz = Math.max(16, Math.min(54, Math.hypot(pts[1].x-pts[0].x, pts[1].y-pts[0].y) * 0.8));
+          const ctr = sqCenter(H, r, c);
           ctx.save();
-          ctx.font = `${fontSize}px "Segoe UI Symbol", "Apple Symbols", "Noto Color Emoji", serif`;
+          ctx.font = `${sz}px "Segoe UI Symbol", "Apple Symbols", serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           if (p[0] === 'w') {
-            ctx.fillStyle = '#0f172a';
-            ctx.fillText(PIECE_GLYPH[p], ctr.x, ctr.y + 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(PIECE_GLYPH[p], ctr.x, ctr.y);
+            ctx.fillStyle = 'rgba(0,0,0,0.5)';
+            ctx.fillText(GLYPH[p], ctr.x, ctr.y + 2);
+            ctx.fillStyle = '#fffef5';
+            ctx.fillText(GLYPH[p], ctr.x, ctr.y);
           } else {
             ctx.fillStyle = 'rgba(255,255,255,0.22)';
-            ctx.fillText(PIECE_GLYPH[p], ctr.x, ctr.y + 1.5);
-            ctx.fillStyle = '#0f172a';
-            ctx.fillText(PIECE_GLYPH[p], ctr.x, ctr.y);
+            ctx.fillText(GLYPH[p], ctr.x, ctr.y + 1.5);
+            ctx.fillStyle = '#14171a';
+            ctx.fillText(GLYPH[p], ctr.x, ctr.y);
           }
           ctx.restore();
         }
       }
     }
 
-    // Calibration outer border & draggable corner handles
-    const cPts = getCornerPx();
+    // Subtle glowing CYAN board perimeter (signature look from video!)
+    const cPts = cornerPx();
     ctx.save();
-    ctx.strokeStyle = calibMode ? '#f59e0b' : 'rgba(16, 185, 129, 0.55)';
-    ctx.lineWidth = calibMode ? 2.5 : 1.5;
-    if (calibMode) ctx.setLineDash([7, 5]);
+    ctx.strokeStyle = calibMode ? '#fbbf24' : '#22e6ff';
+    ctx.lineWidth = calibMode ? 3 : 2.8;
+    ctx.shadowColor = calibMode ? 'rgba(251,191,36,0.8)' : 'rgba(34,230,255,0.95)';
+    ctx.shadowBlur = 14;
+    if (calibMode) ctx.setLineDash([8, 6]);
     ctx.beginPath();
     ctx.moveTo(cPts[0][0], cPts[0][1]);
     for (let i = 1; i < 4; i++) ctx.lineTo(cPts[i][0], cPts[i][1]);
@@ -1892,253 +811,93 @@
     ctx.stroke();
     ctx.restore();
 
+    // Subtle file letters along the bottom cyan edge (h g f e d c b a)
+    ctx.save();
+    ctx.font = '700 11px Inter, sans-serif';
+    ctx.fillStyle = 'rgba(184, 249, 255, 0.9)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let vc = 0; vc < 8; vc++) {
+      const fIdx = playerSide === 'w' ? vc : 7 - vc;
+      const p = applyH(H, (vc + 0.5) / 8, 1.03);
+      ctx.fillText(FILES[fIdx], p.x, p.y);
+    }
+    ctx.restore();
+
+    // NEON GREEN target squares + tiny black pill label (exact video style!)
+    if (hintMove && !calibMode) {
+      const fromPts = sqPoly(H, hintMove.fr, hintMove.fc);
+      const toPts = sqPoly(H, hintMove.tr, hintMove.tc);
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 255, 85, 0.85)';
+      ctx.shadowBlur = 18;
+      drawPoly(fromPts, 'rgba(0, 255, 85, 0.44)', '#00ff55', 2.5);
+      drawPoly(toPts, 'rgba(0, 255, 85, 0.54)', '#00ff55', 2.8);
+      ctx.restore();
+
+      // Tiny dark label pill right beside the target square: "PAWN e7 → e5"
+      const tc = sqCenter(H, hintMove.tr, hintMove.tc);
+      const label = `${NAME[hintMove.piece[1]]} ${sq(hintMove.fr, hintMove.fc)} → ${sq(hintMove.tr, hintMove.tc)}`;
+      ctx.save();
+      ctx.font = '700 11px ui-monospace, SFMono-Regular, monospace';
+      const tw = ctx.measureText(label).width;
+      const px = 8, bh = 22, bw = tw + px * 2;
+      let lx = tc.x + 24;
+      let ly = tc.y - 10;
+      if (lx + bw > W - 10) lx = tc.x - bw - 24;
+      if (ly < 50) ly = tc.y + 18;
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.86)';
+      ctx.strokeStyle = 'rgba(0, 255, 85, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(lx, ly, bw, bh, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, lx + px, ly + bh / 2);
+      ctx.restore();
+    }
+
+    // Draggable 4-corner calibration dots
     if (calibMode) {
-      const labels = playerSide === 'w' ? ['A8','H8','H1','A1'] : ['H1','A1','A8','H8'];
+      const lbl = playerSide === 'w' ? ['A8','H8','H1','A1'] : ['H1','A1','A8','H8'];
       cPts.forEach(([x, y], i) => {
         ctx.save();
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.92)';
-        ctx.strokeStyle = '#0b0f14';
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#000';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(x, y, 16, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = '#0b0f14';
+        ctx.fillStyle = '#000';
         ctx.font = '800 10px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(labels[i], x, y);
+        ctx.fillText(lbl[i], x, y);
         ctx.restore();
       });
     }
 
-    // Subtle camera viewfinder corner brackets
-    const m = 18, L = 24;
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    // TL
-    ctx.moveTo(m, m + L); ctx.lineTo(m, m); ctx.lineTo(m + L, m);
-    // TR
-    ctx.moveTo(canvasW - m - L, m); ctx.lineTo(canvasW - m, m); ctx.lineTo(canvasW - m, m + L);
-    // BR
-    ctx.moveTo(canvasW - m, canvasH - m - L); ctx.lineTo(canvasW - m, canvasH - m); ctx.lineTo(canvasW - m - L, canvasH - m);
-    // BL
-    ctx.moveTo(m + L, canvasH - m); ctx.lineTo(m, canvasH - m); ctx.lineTo(m, canvasH - m - L);
-    ctx.stroke();
-    ctx.restore();
-
-    // Run throttled CV scanner on current frame
-    runVisionScan(ts, H);
-
-    requestAnimationFrame(renderFrame);
+    runContinuousCV(ts, H);
+    requestAnimationFrame(render);
   }
 
-  // ===== UI Updates =====
-  function recomputeHint() {
-    const legal = getLegalMoves(gameState);
-    if (legal.length === 0) {
-      currentHint = null;
-      return;
-    }
-    if (gameState.turn === playerSide) {
-      const res = findBestMove(gameState, aiDepth);
-      if (res && res.move) {
-        currentHint = {
-          move: res.move,
-          score: res.score,
-          reason: describeMove(gameState, res.move)
-        };
-      }
-    } else {
-      // Opponent's turn — don't show cheat arrow until user enters opponent's move
-      currentHint = null;
-    }
-  }
-
-  function updateUI() {
-    const isGameOver = getLegalMoves(gameState).length === 0;
-    const inCheck = isInCheck(gameState.board, gameState.turn);
-    const isUserTurn = gameState.turn === playerSide;
-
-    // Turn badge
-    const turnBadge = document.getElementById('turnBadge');
-    const turnText = document.getElementById('turnText');
-    if (isGameOver) {
-      turnBadge.className = 'hud-chip amber';
-      if (inCheck) {
-        const winner = gameState.turn === 'w' ? 'Đen thắng!' : 'Trắng thắng!';
-        turnText.textContent = `Chiếu bí — ${winner}`;
-      } else {
-        turnText.textContent = 'Hòa cờ (Stalemate)';
-      }
-    } else {
-      turnBadge.className = isUserTurn ? 'hud-chip green' : 'hud-chip amber';
-      const colorName = gameState.turn === 'w' ? 'Trắng' : 'Đen';
-      turnText.textContent = isUserTurn ? `Lượt ${colorName} (Bạn)${inCheck ? ' • Chiếu!' : ''}` : `Lượt ${colorName} (Đối thủ)`;
-    }
-
-    // Callout
-    const calloutIcon = document.getElementById('calloutIcon');
-    const calloutTitle = document.getElementById('calloutTitle');
-    const calloutMain = document.getElementById('calloutMain');
-    const calloutDesc = document.getElementById('calloutDesc');
-    const btnApply = document.getElementById('btnApplyHint');
-    const btnDemo = document.getElementById('btnDemoStep');
-
-    if (isGameOver) {
-      calloutIcon.textContent = '🏁';
-      calloutTitle.textContent = 'KẾT THÚC VÁN CỜ';
-      calloutMain.textContent = inCheck ? 'Chiếu bí!' : 'Hòa cờ';
-      calloutDesc.textContent = 'Nhấn "Ván mới" để chơi tiếp.';
-      btnApply.disabled = true;
-      btnDemo.disabled = true;
-    } else if (isUserTurn && currentHint && currentHint.move) {
-      const m = currentHint.move;
-      calloutIcon.textContent = '💡';
-      calloutTitle.textContent = 'NƯỚC GỢI Ý TỐT NHẤT (XANH)';
-      calloutMain.textContent = `${PIECE_NAME[m.piece[1]]} ${sqName(m.fr, m.fc)} → ${sqName(m.tr, m.tc)} (${formatMoveNotation(m)})`;
-      calloutDesc.textContent = currentHint.reason;
-      btnApply.disabled = false;
-      btnDemo.disabled = true;
-    } else {
-      calloutIcon.textContent = '👀';
-      calloutTitle.textContent = 'CHỜ ĐỐI THỦ ĐI';
-      calloutMain.textContent = 'Nhập nước đi của đối thủ';
-      calloutDesc.textContent = 'Chạm quân trên bàn AR/bàn nhỏ hoặc bấm "Đối thủ đi mẫu".';
-      btnApply.disabled = true;
-      btnDemo.disabled = false;
-    }
-
-    // Eval bar (from White perspective, converted to player's advantage)
-    const rawEval = evaluateBoard(gameState);
-    const userEval = (playerSide === 'w' ? rawEval : -rawEval) / 100;
-    const clamped = Math.max(-8, Math.min(8, userEval));
-    const pct = 50 + (clamped / 8) * 48;
-    document.getElementById('evalFill').style.width = `${Math.max(4, Math.min(96, pct))}%`;
-    document.getElementById('evalScore').textContent = (userEval >= 0 ? '+' : '') + userEval.toFixed(1);
-
-    // Calibration hint
-    document.getElementById('calibHint').textContent = calibMode
-      ? 'Kéo 4 chấm vàng khớp với 4 góc bàn cờ'
-      : 'Chạm ô trên bàn AR để di chuyển quân';
-
-    // Mini board
-    renderMiniBoard();
-
-    // History
-    const histEl = document.getElementById('historyList');
-    document.getElementById('moveCount').textContent = `${moveNotations.length} nước`;
-    if (moveNotations.length === 0) {
-      histEl.innerHTML = '<span style="color:var(--muted);">Chưa có nước đi nào</span>';
-    } else {
-      histEl.innerHTML = moveNotations.map((n, i) => {
-        const isUser = (i % 2 === 0 && playerSide === 'w') || (i % 2 === 1 && playerSide === 'b');
-        const moveNo = Math.floor(i / 2) + 1;
-        const prefix = i % 2 === 0 ? `${moveNo}. ` : '';
-        return `<span class="hist-item ${isUser ? 'user' : ''}">${prefix}${n}</span>`;
-      }).join('');
-      histEl.scrollTop = histEl.scrollHeight;
-    }
-
-    document.getElementById('btnUndo').disabled = historyStack.length === 0;
-  }
-
-  function renderMiniBoard() {
-    const el = document.getElementById('miniBoard');
-    const legalTargets = new Map();
-    for (const m of legalForSelected) {
-      legalTargets.set(`${m.tr},${m.tc}`, !!m.captured);
-    }
-
-    let html = '';
-    for (let vr = 0; vr < 8; vr++) {
-      for (let vc = 0; vc < 8; vc++) {
-        const { r, c } = viewToBoard(vr, vc);
-        const isLight = (r + c) % 2 === 0;
-        const p = gameState.board[r][c];
-        const cls = ['sq', isLight ? 'light' : 'dark'];
-
-        if (currentHint && currentHint.move) {
-          if (currentHint.move.fr === r && currentHint.move.fc === c) cls.push('hint-from');
-          if (currentHint.move.tr === r && currentHint.move.tc === c) cls.push('hint-to');
-        }
-        if (selectedSq && selectedSq.r === r && selectedSq.c === c) cls.push('selected');
-        if (legalTargets.has(`${r},${c}`)) {
-          cls.push(legalTargets.get(`${r},${c}`) ? 'legal-cap' : 'legal-dot');
-        }
-
-        const rankLabel = vc === 0 ? `<span class="coord-rank">${8 - r}</span>` : '';
-        const fileLabel = vr === 7 ? `<span class="coord-file">${FILES[c]}</span>` : '';
-        const pieceHtml = p ? `<span class="${p[0] === 'w' ? 'piece-w' : 'piece-b'}">${PIECE_GLYPH[p]}</span>` : '';
-        html += `<div class="${cls.join(' ')}" data-r="${r}" data-c="${c}">${rankLabel}${fileLabel}${pieceHtml}</div>`;
-      }
-    }
-    el.innerHTML = html;
-  }
-
-  // ===== Interaction Handlers =====
-  function executeMove(m) {
-    historyStack.push(cloneState(gameState));
-    moveNotations.push(formatMoveNotation(m));
-    gameState = applyMoveRaw(gameState, m);
-    selectedSq = null;
-    legalForSelected = [];
-    sfxMove(!!m.captured);
-    recomputeHint();
-    if (currentHint) sfxHint();
-    updateUI();
-    if (visionEnabled) {
-      setTimeout(() => {
-        if (visionEnabled && !cvPendingMove) captureReferenceBaseline(true);
-      }, 120);
-    }
-  }
-
-  function handleSquareTap(r, c) {
-    const p = gameState.board[r][c];
-    // If tapping a legal destination for currently selected piece
-    if (selectedSq) {
-      const move = legalForSelected.find(m => m.tr === r && m.tc === c);
-      if (move) {
-        executeMove(move);
-        return;
-      }
-    }
-    // Select own/current-turn piece
-    if (p && p[0] === gameState.turn) {
-      selectedSq = { r, c };
-      legalForSelected = getLegalMoves(gameState).filter(m => m.fr === r && m.fc === c);
-      document.getElementById('selectedHint').textContent = `Đã chọn ${sqName(r, c)}`;
-    } else {
-      selectedSq = null;
-      legalForSelected = [];
-      document.getElementById('selectedHint').textContent = 'Chạm quân';
-    }
-    renderMiniBoard();
-  }
-
-  // Mini board tap
-  document.getElementById('miniBoard').addEventListener('click', (e) => {
-    const sq = e.target.closest('.sq');
-    if (!sq) return;
-    handleSquareTap(parseInt(sq.dataset.r, 10), parseInt(sq.dataset.c, 10));
-  });
-
-  // Canvas pointer events (calibration drag + direct AR square tap)
-  function getCanvasPointer(e) {
-    const rect = canvas.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  }
-
+  // ===== Pointer Events (Calibration Drag or Tap-to-Advance in Demo) =====
   canvas.addEventListener('pointerdown', (e) => {
-    const pt = getCanvasPointer(e);
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+
     if (calibMode) {
-      const cPts = getCornerPx();
+      const pts = cornerPx();
       for (let i = 0; i < 4; i++) {
-        if (Math.hypot(pt.x - cPts[i][0], pt.y - cPts[i][1]) < 32) {
-          draggingCorner = i;
+        if (Math.hypot(x - pts[i][0], y - pts[i][1]) < 34) {
+          dragIdx = i;
           canvas.setPointerCapture(e.pointerId);
           return;
         }
@@ -2146,240 +905,155 @@
       return;
     }
 
-    // Map tap into board square via inverse homography
-    const Hinv = getInverseHomography();
-    const uv = applyH(Hinv, pt.x, pt.y);
-    if (uv.x >= 0 && uv.x < 1 && uv.y >= 0 && uv.y < 1) {
-      const vc = Math.floor(uv.x * 8);
-      const vr = Math.floor(uv.y * 8);
-      const { r, c } = viewToBoard(vr, vc);
-      handleSquareTap(r, c);
+    // In Demo mode: if green hint is shown, tapping anywhere confirms playing that move
+    if (!usingCam && hintMove && state.turn === playerSide) {
+      commitMove(hintMove, 'tap');
     }
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    if (!calibMode || draggingCorner < 0) return;
-    const pt = getCanvasPointer(e);
-    corners[draggingCorner] = {
-      x: Math.max(0.03, Math.min(0.97, pt.x / canvasW)),
-      y: Math.max(0.03, Math.min(0.97, pt.y / canvasH))
+    if (!calibMode || dragIdx < 0) return;
+    const rect = canvas.getBoundingClientRect();
+    corners[dragIdx] = {
+      x: Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / W)),
+      y: Math.max(0.05, Math.min(0.95, (e.clientY - rect.top) / H_px))
     };
   });
 
-  canvas.addEventListener('pointerup', () => {
-    draggingCorner = -1;
-  });
+  canvas.addEventListener('pointerup', () => { dragIdx = -1; });
+  canvas.addEventListener('pointercancel', () => { dragIdx = -1; });
 
-  canvas.addEventListener('pointercancel', () => {
-    draggingCorner = -1;
-  });
+  // ===== Controls =====
+  function resetGame() {
+    clearInterval(demoTimer);
+    demoTimer = null;
+    state = { board: initBoard(), turn: 'w', castling: {wK:true,wQ:true,bK:true,bQ:true}, ep: null };
+    hintMove = null;
+    refFeats = null;
+    logLines.length = 0;
+    addLog('waiting for game');
+    setStatus('waiting for game', false);
+    document.getElementById('btnDemo').textContent = '▶ Demo';
 
-  // Camera toggle
-  document.getElementById('btnCamera').addEventListener('click', async () => {
-    const btn = document.getElementById('btnCamera');
-    const sub = document.getElementById('modeSubLabel');
-    if (usingRealCamera) {
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
-        cameraStream = null;
+    if (playerSide === 'w') {
+      const bm = bestMove(state, 2);
+      if (bm) {
+        hintMove = bm;
+        addLog(`new move sent to rendering: ${NAME[bm.piece[1]].toLowerCase()} ${sq(bm.fr,bm.fc)}->${sq(bm.tr,bm.tc)}`, 'accent');
+        setStatus(`${NAME[bm.piece[1]].toLowerCase()} ${sq(bm.fr,bm.fc)} -> ${sq(bm.tr,bm.tc)}`, true);
       }
+    }
+  }
+
+  // Exact animated Demo sequence matching the user's video!
+  document.getElementById('btnDemo').addEventListener('click', () => {
+    if (demoTimer) {
+      clearInterval(demoTimer);
+      demoTimer = null;
+      document.getElementById('btnDemo').textContent = '▶ Demo';
+      return;
+    }
+    playerSide = 'b';
+    document.getElementById('btnSide').textContent = '♟ Đen';
+    resetGame();
+    document.getElementById('btnDemo').textContent = '⏹ Dừng';
+
+    // Scripted moves just like the video: 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5
+    const seq = [
+      { f: [6,4], t: [4,4] }, // opponent e2->e4
+      { f: [1,4], t: [3,4] }, // confirm e7->e5
+      { f: [7,6], t: [5,5] }, // opponent g1->f3
+      { f: [0,1], t: [2,2] }, // confirm b8->c6
+      { f: [7,5], t: [4,2] }, // opponent f1->c4
+      { f: [2,2], t: [4,3] }, // confirm c6->d4
+      { f: [5,5], t: [3,4] }  // opponent f3->e5
+    ];
+    let step = 0;
+
+    function runStep() {
+      if (step >= seq.length) {
+        clearInterval(demoTimer);
+        demoTimer = null;
+        document.getElementById('btnDemo').textContent = '▶ Demo';
+        return;
+      }
+      const s = seq[step++];
+      const lm = legalMoves(state).find(m => m.fr === s.f[0] && m.fc === s.f[1] && m.tr === s.t[0] && m.tc === s.t[1]);
+      if (lm) commitMove(lm, 'demo');
+    }
+
+    runStep();
+    demoTimer = setInterval(runStep, 1900);
+  });
+
+  document.getElementById('btnSide').addEventListener('click', () => {
+    playerSide = playerSide === 'b' ? 'w' : 'b';
+    document.getElementById('btnSide').textContent = playerSide === 'b' ? '♟ Đen' : '♙ Trắng';
+    resetGame();
+  });
+
+  document.getElementById('btnCalib').addEventListener('click', () => {
+    calibMode = !calibMode;
+    document.getElementById('btnCalib').classList.toggle('active', calibMode);
+    if (!calibMode) {
+      refFeats = null;
+      addLog('board calibrated — continuous scan active', 'accent');
+    } else {
+      showToast('Kéo 4 chấm vàng vào 4 góc bàn cờ');
+    }
+  });
+
+  document.getElementById('btnCam').addEventListener('click', async () => {
+    const btn = document.getElementById('btnCam');
+    if (usingCam) {
+      if (camStream) camStream.getTracks().forEach(t => t.stop());
+      camStream = null;
       video.srcObject = null;
       video.style.display = 'none';
-      usingRealCamera = false;
+      usingCam = false;
       btn.classList.remove('active');
-      btn.textContent = '📷 Camera thật';
-      sub.textContent = 'Demo camera giả lập';
-      showToast('Đã chuyển về chế độ camera giả lập');
+      btn.textContent = '📷 Cam';
+      addLog('camera stopped — demo mode');
       return;
     }
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showToast('Trình duyệt này chưa hỗ trợ mở camera trực tiếp. Dùng bản giả lập!');
+      showToast('Trình duyệt này chặn camera. Hãy tải file HTML và mở bằng Safari/Chrome trên điện thoại!');
       return;
     }
 
     try {
-      cameraStream = await navigator.mediaDevices.getUserMedia({
+      camStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' } },
         audio: false
       });
-      video.srcObject = cameraStream;
+      video.srcObject = camStream;
       await video.play();
       video.style.display = 'block';
-      usingRealCamera = true;
+      usingCam = true;
+      refFeats = null;
       btn.classList.add('active');
-      btn.textContent = '🛑 Tắt camera';
-      sub.textContent = 'Camera sau đang hoạt động';
-      showToast('Đã bật camera sau! Kéo "Căn 4 góc" để khớp bàn cờ.');
-    } catch (err) {
-      showToast('Không thể mở camera (chưa cấp quyền hoặc không có camera). Đang giữ chế độ demo.');
-    }
-  });
-
-  // Calibration toggle
-  document.getElementById('btnCalib').addEventListener('click', () => {
-    calibMode = !calibMode;
-    document.getElementById('btnCalib').classList.toggle('active', calibMode);
-    updateUI();
-    showToast(calibMode ? 'Kéo 4 chấm vàng vào 4 góc bàn cờ' : 'Đã lưu khung căn chỉnh AR');
-  });
-
-  // Sound toggle
-  document.getElementById('btnSound').addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-    const btn = document.getElementById('btnSound');
-    btn.classList.toggle('active', soundEnabled);
-    btn.textContent = soundEnabled ? '🔊 Âm' : '🔇 Tắt';
-  });
-
-  // AI Computer Vision controls
-  document.getElementById('btnVision').addEventListener('click', () => {
-    visionEnabled = !visionEnabled;
-    const btn = document.getElementById('btnVision');
-    const chip = document.getElementById('cvHudChip');
-    btn.classList.toggle('active', visionEnabled);
-    chip.style.display = visionEnabled ? 'inline-flex' : 'none';
-    if (visionEnabled) {
-      captureReferenceBaseline(true);
-      updateCvStatus('Đang quét...', 'ok');
-      showToast('Đã bật AI Thị Giác! Chờ đối thủ đi để tự quét ô thay đổi.');
-    } else {
-      updateCvStatus('Đang tắt', '');
-      cvPendingMove = null;
-      document.getElementById('cvPendingBox').classList.remove('show');
-      showToast('Đã tắt AI Thị Giác');
-    }
-  });
-
-  document.getElementById('btnCaptureRef').addEventListener('click', () => {
-    if (!visionEnabled) {
-      visionEnabled = true;
-      document.getElementById('btnVision').classList.add('active');
-      document.getElementById('cvHudChip').style.display = 'inline-flex';
-    }
-    captureReferenceBaseline(false);
-  });
-
-  document.getElementById('sliderSens').addEventListener('input', (e) => {
-    cvThreshold = parseInt(e.target.value, 10);
-    document.getElementById('sensVal').textContent = cvThreshold;
-  });
-
-  document.getElementById('chkHeatmap').addEventListener('change', (e) => {
-    showHeatmap = e.target.checked;
-  });
-
-  document.getElementById('chkAutoConfirm').addEventListener('change', (e) => {
-    autoConfirmCv = e.target.checked;
-  });
-
-  document.getElementById('btnCvConfirm').addEventListener('click', () => {
-    if (!cvPendingMove) return;
-    const m = cvPendingMove;
-    cvPendingMove = null;
-    document.getElementById('cvPendingBox').classList.remove('show');
-    executeMove(m);
-    updateCvStatus('Đã xác nhận!', 'ok');
-  });
-
-  document.getElementById('btnCvDismiss').addEventListener('click', () => {
-    cvPendingMove = null;
-    document.getElementById('cvPendingBox').classList.remove('show');
-    captureReferenceBaseline(true);
-    updateCvStatus('Đã bỏ qua', '');
-  });
-
-  // Side toggle
-  document.getElementById('sideToggle').addEventListener('click', (e) => {
-    const btn = e.target.closest('.seg-btn');
-    if (!btn) return;
-    playerSide = btn.dataset.side;
-    document.querySelectorAll('#sideToggle .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
-    selectedSq = null;
-    legalForSelected = [];
-    recomputeHint();
-    updateUI();
-  });
-
-  // Depth toggle
-  document.getElementById('depthToggle').addEventListener('click', (e) => {
-    const btn = e.target.closest('.seg-btn');
-    if (!btn) return;
-    aiDepth = parseInt(btn.dataset.depth, 10);
-    document.querySelectorAll('#depthToggle .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
-    recomputeHint();
-    updateUI();
-    showToast(`Độ sâu tính toán: ${btn.textContent}`);
-  });
-
-  // Buttons
-  document.getElementById('btnApplyHint').addEventListener('click', () => {
-    if (currentHint && currentHint.move && gameState.turn === playerSide) {
-      executeMove(currentHint.move);
-    }
-  });
-
-  document.getElementById('btnDemoStep').addEventListener('click', () => {
-    if (gameState.turn === playerSide) return;
-    const res = findBestMove(gameState, 1);
-    if (res && res.move) {
-      if (visionEnabled) {
-        cvSimFlashMove = res.move;
-        cvSimFlashUntil = performance.now() + 900;
-        showToast(`🤖 AI đang quét nước đi mẫu ${formatMoveNotation(res.move)}...`);
-        setTimeout(() => {
-          cvSimFlashMove = null;
-          if (gameState.turn !== playerSide) {
-            executeMove(res.move);
-            showToast(`Đối thủ đi: ${formatMoveNotation(res.move)}`);
-          }
-        }, 720);
-      } else {
-        executeMove(res.move);
-        showToast(`Đối thủ đi: ${formatMoveNotation(res.move)}`);
+      btn.textContent = '🛑 Tắt';
+      if ('wakeLock' in navigator) {
+        try { wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
       }
+      addLog('rear camera started — continuous CV scanning', 'accent');
+      showToast('Kéo 4 góc vàng khớp bàn cờ 1 lần rồi chơi!');
+    } catch (err) {
+      const n = err && err.name ? err.name : '';
+      showToast(n === 'NotAllowedError' || n === 'SecurityError'
+        ? 'Khung xem trước đang chặn camera. Tải file HTML mở trên điện thoại qua HTTPS nhé!'
+        : 'Không mở được camera (' + (n || 'lỗi') + ')');
     }
   });
 
-  document.getElementById('btnUndo').addEventListener('click', () => {
-    if (historyStack.length === 0) return;
-    gameState = historyStack.pop();
-    moveNotations.pop();
-    selectedSq = null;
-    legalForSelected = [];
-    recomputeHint();
-    updateUI();
-  });
+  document.getElementById('btnReset').addEventListener('click', resetGame);
 
-  document.getElementById('btnResetCalib').addEventListener('click', () => {
-    corners = DEFAULT_CORNERS.map(c => ({ ...c }));
-    showToast('Đã đặt lại khung 4 góc mặc định');
-  });
-
-  document.getElementById('btnNewGame').addEventListener('click', () => {
-    gameState = {
-      board: initialBoard(),
-      turn: 'w',
-      castling: { wK: true, wQ: true, bK: true, bQ: true },
-      ep: null,
-      lastMove: null
-    };
-    historyStack = [];
-    moveNotations = [];
-    selectedSq = null;
-    legalForSelected = [];
-    recomputeHint();
-    updateUI();
-    showToast('Đã bắt đầu ván mới!');
-  });
-
-  // Init
-  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('resize', resize);
   window.addEventListener('load', () => {
-    resizeCanvas();
-    recomputeHint();
-    updateUI();
-    requestAnimationFrame(renderFrame);
+    resize();
+    resetGame();
+    requestAnimationFrame(render);
   });
 })();
 </script>
